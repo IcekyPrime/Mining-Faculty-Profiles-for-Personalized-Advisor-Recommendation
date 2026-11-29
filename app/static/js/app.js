@@ -713,7 +713,7 @@ function renderDetail(data) {
         <span class="ai-mark">AI</span>
         <div>
           <strong>联网补全这份档案</strong>
-          <span>检索公开主页与学院页面，先预览差异；确认后才写库并重跑处理层。</span>
+          <span>从公开网页搜索补充信息，预览后确认写入。</span>
         </div>
       </div>
       <button id="ai-enrich-btn" class="btn btn-ghost" type="button">联网检索并预览</button>

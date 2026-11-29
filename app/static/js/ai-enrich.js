@@ -1,4 +1,4 @@
-/* 档案页联网补全：预览 → 勾选 → 写入 → 后台重跑处理层。 */
+/* 档案页联网补全：预览 → 勾选 → 写入 → 后台更新。 */
 (function () {
   "use strict";
 
@@ -169,15 +169,14 @@
       return;
     }
     applyBtn.disabled = true;
-    setStatus("正在备份数据库并写入选中字段…", "busy");
+    setStatus("正在写入…", "busy");
     try {
       const result = await readJSON("/api/ai/enrich/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token: token, fields: fields }),
       });
-      setStatus(`已写入 ${fields.length} 个字段，处理层开始重跑…`, "ok");
-      if (note) note.textContent = `数据库已备份为 ${result.backup || "backup"}；正在重跑关键词、相似、聚类与评分。`;
+      setStatus(`已写入 ${fields.length} 个字段，正在更新…`, "ok");
       pollJob(token);
     } catch (err) {
       applyBtn.disabled = false;
@@ -191,7 +190,7 @@
       const job = await readJSON(`/api/ai/jobs/${encodeURIComponent(jobToken)}`);
       renderPipeline(job);
       if (job.status === "done") {
-        setStatus("处理层刷新完成，正在刷新档案…", "ok");
+        setStatus("更新完成，正在刷新档案…", "ok");
         window.setTimeout(() => {
           setOpen(false);
           if (window.MentorApp && current) window.MentorApp.openDetail(current.id);
@@ -199,7 +198,7 @@
         return;
       }
       if (job.status === "failed") {
-        setStatus(job.error || "处理层刷新失败；字段已写入，可重跑 processing/refresh.py。", "error");
+        setStatus(job.error || "更新失败，请重试。", "error");
         return;
       }
       pollTimer = window.setTimeout(() => pollJob(jobToken), 1400);
@@ -215,7 +214,7 @@
       if (note) note.textContent = "字段已写入，等待后台处理任务启动…";
       return;
     }
-    if (note) note.textContent = "处理层按依赖顺序重跑；完成后会自动刷新档案。";
+    if (note) note.textContent = "正在更新，完成后自动刷新档案。";
     const list = steps.map((step) => `
       <div class="ai-pipeline-step is-${esc(step.status || "pending")}">
         <span class="dot"></span><span>${esc(step.label || step.name)}</span>
@@ -224,7 +223,7 @@
     const node = body.querySelector("#ai-pipeline-status") || document.createElement("div");
     node.id = "ai-pipeline-status";
     node.className = "ai-pipeline";
-    node.innerHTML = `<div class="ai-pipeline-title">处理层刷新 · ${esc(job.pipeline_status || "running")}</div><div class="ai-pipeline-steps">${list}</div>`;
+    node.innerHTML = `<div class="ai-pipeline-title">数据更新 · ${esc(job.pipeline_status || "running")}</div><div class="ai-pipeline-steps">${list}</div>`;
     body.appendChild(node);
   }
 

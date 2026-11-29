@@ -47,7 +47,7 @@
       <div>
         <span class="eyebrow" data-i18n="workspace.kicker">DATA WORKSHOP · IMPORT &amp; CLEAN</span>
         <h1 class="ws-title" data-i18n="workspace.title">导入 · 清洗 · 分类入库</h1>
-        <p class="ws-subtitle" data-i18n="workspace.subtitle">把散落的 CSV、JSON、Excel 教师资料变成可检索的档案：先规则清洗与质量检查，再按教师、论文、课程分类，预览确认后事务入库。AI/本地 Qwen 只是可选复核。</p>
+        <p class="ws-subtitle" data-i18n="workspace.subtitle">上传教师、论文或课程资料，清洗分类后预览确认即可入库。</p>
       </div>
       <div class="ws-steps" aria-label="导入流程">
         <span><b>01</b><i data-i18n="workspace.step1">上传文件</i></span>
@@ -61,7 +61,7 @@
       <div class="ws-card-head">
         <div>
           <h2 data-i18n="workspace.upload">① 上传文件</h2>
-          <p data-i18n="workspace.uploadHint">支持 CSV / TSV / JSON / XLSX，单文件不超过 25 MB、2 万行。可以直接拖入。</p>
+          <p data-i18n="workspace.uploadHint">支持 CSV / JSON / XLSX，最大 25 MB / 2 万行。</p>
         </div>
         <div class="ws-template-links">
           <span data-i18n="workspace.templates">下载模板</span>
@@ -100,7 +100,7 @@
           <input id="ai-toggle" type="checkbox">
           <span>
             <strong data-i18n="workspace.aiToggle">使用 AI / 本地 Qwen 辅助复核</strong>
-            <small id="ai-status" data-i18n="workspace.aiHint">未配置时仍可完整使用规则清洗。模型只做分类与文本规范化，不生成邮箱、姓名、URL 等事实。</small>
+            <small id="ai-status" data-i18n="workspace.aiHint">未配置 AI 时不影响正常使用。</small>
           </span>
         </label>
       </div>
@@ -180,7 +180,7 @@
             <input id="refresh-toggle" type="checkbox" checked>
             <span data-i18n="workspace.refresh">入库后刷新关键词/相似度/评分</span>
           </label>
-          <p data-i18n="workspace.applyHint">应用前会自动备份数据库；入库后可选后台重跑 8 步处理层。</p>
+          <p data-i18n="workspace.applyHint">确认后数据将写入，可勾选自动刷新评分。</p>
           <div id="pipeline-box" class="ws-pipeline hidden"></div>
         </div>
         <button id="apply-btn" class="btn btn-primary" type="button" data-i18n="workspace.apply">确认入库</button>

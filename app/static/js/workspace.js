@@ -1,6 +1,6 @@
 "use strict";
 
-/* 数据工坊前端：上传 → 预览 → 可选 AI 复核 → 入库 → 处理层进度。
+/* 数据工坊前端：上传 → 预览 → 可选 AI 复核 → 入库 → 数据更新进度。
    只通过新增的 /api/import/* 接口工作，不触碰原有检索与档案逻辑。 */
 const W = {
   file: null,
@@ -439,7 +439,7 @@ function renderPipeline(job) {
   const steps = job.pipeline_steps || [];
   const headline = status === "done" ? t("workspace.pipelineDone")
     : status === "failed" ? t("workspace.pipelineFailed")
-    : status === "running" ? "处理层刷新中…" : "等待后台刷新…";
+    : status === "running" ? "数据更新中…" : "等待更新…";
   box.innerHTML = `<div class="ws-muted">${esc(t("workspace.pipeline"))} · ${esc(headline)}</div>` +
     (job.error ? `<p class="ws-inline-status error">${esc(job.error)}</p>` : "") +
     steps.map(step => `<div class="ws-pipeline-step ${esc(step.status)}">` +

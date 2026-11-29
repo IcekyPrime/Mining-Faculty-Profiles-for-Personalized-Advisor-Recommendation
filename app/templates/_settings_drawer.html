@@ -64,7 +64,7 @@
           <button id="ai-test" class="btn btn-ghost" type="button">测试连接</button>
           <span id="ai-config-status" class="ai-config-status" role="status" aria-live="polite"></span>
         </div>
-        <p class="settings-note">联网补全默认只勾选原来为空的字段；已有字段必须手动确认，应用前会自动备份数据库并重跑处理层。</p>
+        <p class="settings-note">联网补全默认只填充缺失字段；已有字段需手动确认后才覆盖。</p>
       </section>
 
       <section class="settings-group">
@@ -87,7 +87,7 @@
 
       <section class="settings-group">
         <h3 class="settings-title" data-i18n="nav.workspace">数据工坊</h3>
-        <p class="settings-note">手动导入 CSV / JSON / Excel，先规则清洗与质量检查，再按教师、论文、课程分类入库；可选 API 或本地 Qwen 复核。</p>
+        <p class="settings-note">手动导入教师、论文或课程数据，支持 AI 辅助清洗。</p>
         {% if current_page == "workspace" %}
         <span class="btn btn-ghost settings-current-page" aria-current="page">当前页面</span>
         {% else %}
@@ -108,49 +108,24 @@
 
       <section class="settings-group" id="about-settings">
         <h3 class="settings-title">关于项目</h3>
-        <p class="settings-note">AI3602 数据挖掘课程项目：采集公开信息 → 处理层建模 → Web 应用呈现。</p>
+        <p class="settings-note">AI3602 数据挖掘课程项目。数据来自各学院公开主页与学术数据库，仅供课程学习使用。</p>
 
         <div class="about-grid">
           <section class="panel">
-            <div class="section-title">数据从哪来</div>
+            <div class="section-title">数据来源</div>
             <ul class="about-list">
-              <li>五个学院官网的公开教师主页：职称、研究所、邮箱、研究方向、荣誉、主页链接</li>
-              <li>选课社区的课程评价：课程名、课程号、评分与评分人数、开课学期</li>
-              <li>Semantic Scholar / AMiner 等学术数据库：h 指数、引用量、论文数、代表论文</li>
-            </ul>
-            <p class="chart-note">只采公开信息，控制请求频率；数据仅用于课程学习。</p>
-          </section>
-
-          <section class="panel">
-            <div class="section-title">两个评分并存</div>
-            <ul class="about-list">
-              <li><b>原始 v1</b>：论文 0.10 / 引用 0.20 / 荣誉 0.35 / 教学 0.25，5%–95% 截断；论文或引用缺失按 0 计，教学缺失用全库均值填充</li>
-              <li><b>改进 v2</b>：未知不参与计算、权重按可用维度归一、分位数排名、向中位数收缩</li>
-              <li>档案页会同时给出两个分数与五维分项，方便对照算法差异</li>
+              <li>五个学院官网的公开教师主页</li>
+              <li>选课社区的课程评价</li>
+              <li>Semantic Scholar / AMiner 等学术数据库</li>
             </ul>
           </section>
 
           <section class="panel">
-            <div class="section-title">处理层用了什么</div>
-            <table class="about-table">
-              <tbody>
-                <tr><td>文本</td><td>jieba 分词 + TF-IDF，领域词表与停用词统一口径</td></tr>
-                <tr><td>相似</td><td>Shingling + MinHash + LSH，Jaccard ≥ 0.25</td></tr>
-                <tr><td>链接分析</td><td>PageRank / HITS（合作网络）</td></tr>
-                <tr><td>社区发现</td><td>关键词 kNN 相似图 + Louvain，模块度 ≈ 0.683，23 个研究相似社区</td></tr>
-                <tr><td>聚类</td><td>SVD + K-means，轮廓系数自动选 K（当前 K=8，仅使用研究方向）</td></tr>
-                <tr><td>关联规则</td><td>Apriori，min_support 0.02 / min_conf 0.3</td></tr>
-              </tbody>
-            </table>
-          </section>
-
-          <section class="panel">
-            <div class="section-title">已知限制</div>
+            <div class="section-title">评分说明</div>
             <ul class="about-list">
-              <li>合作网络覆盖 729 人：其余教师论文只有作者缩写或无法实体对齐，合作边不代表完整合作关系</li>
-              <li>引用量 722 人、论文数 752 人有值，其余为未知（NULL），不参与 v2 评分</li>
-              <li>教学评分只统计有公开点评的课程，覆盖 498 人</li>
-              <li>排序结果只作检索辅助，不构成选导师建议</li>
+              <li>综合评分综合论文、引用、荣誉与教学口碑</li>
+              <li>改进评分（v2）对缺失数据更稳健</li>
+              <li>评分仅作检索参考，不构成选导师建议</li>
             </ul>
           </section>
         </div>

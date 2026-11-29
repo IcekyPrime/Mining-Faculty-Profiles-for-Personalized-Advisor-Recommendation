@@ -116,7 +116,7 @@
             <span class="ai-mark">AI</span>
             <div>
               <strong data-i18n="ai.title">用一句话描述你想找的导师</strong>
-              <span id="ai-query-hint" data-i18n="ai.hint">模型先理解需求，再在本地 773 份档案中检索；结果会附推荐理由。</span>
+              <span id="ai-query-hint" data-i18n="ai.hint">输入你的需求，AI 帮你从教师档案中筛选，并附推荐理由。</span>
             </div>
           </div>
           <div class="ai-query-form">
@@ -234,7 +234,7 @@
         <header class="pane-head">
           <span class="section-kicker">OVERVIEW</span>
           <h2 class="pane-title">数据概况</h2>
-          <p class="pane-desc">把处理层的结果摊开看：学院分布、字段覆盖率、两套评分的分布、研究方向聚类、研究相似社区与关联规则。</p>
+          <p class="pane-desc">学院分布、字段覆盖、评分分布、研究方向聚类与研究社区。</p>
         </header>
 
         <div class="insight-grid">
@@ -256,24 +256,24 @@
           </section>
 
           <section class="panel insight-panel wide">
-            <div class="section-title">研究方向聚类 · K-means（轮廓系数自动选 K）</div>
+            <div class="section-title">研究方向聚类</div>
             <div id="insight-clusters" class="cluster-grid">
               <div class="skeleton-card" style="height:120px"></div>
             </div>
           </section>
 
           <section class="panel insight-panel wide">
-            <div class="section-title">主题模型 · TF-IDF + NMF</div>
+            <div class="section-title">研究主题分布</div>
             <div id="insight-topics" class="cluster-grid"></div>
           </section>
 
           <section class="panel insight-panel">
-            <div class="section-title">研究相似社区 · Louvain（关键词相似图）</div>
+            <div class="section-title">研究相似社区</div>
             <div id="insight-communities" class="community-list"></div>
           </section>
 
           <section class="panel insight-panel">
-            <div class="section-title">关联规则 · Apriori</div>
+            <div class="section-title">研究方向关联</div>
             <div id="insight-rules" class="rule-table"></div>
           </section>
         </div>
@@ -375,7 +375,7 @@
       <div class="skeleton-card" style="height:180px"></div>
     </div>
     <footer class="ai-enrich-foot">
-      <p id="ai-enrich-note" class="ai-enrich-note">先预览再写入。应用前会自动备份数据库，并重跑关键词、相似、聚类、评分等处理脚本。</p>
+      <p id="ai-enrich-note" class="ai-enrich-note">预览确认后写入，已有字段不会自动覆盖。</p>
       <div class="ai-enrich-actions">
         <button id="ai-enrich-apply" class="btn btn-primary" type="button" disabled>应用选中字段并更新</button>
         <button id="ai-enrich-cancel" class="btn btn-ghost" type="button">取消</button>

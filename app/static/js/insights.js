@@ -156,12 +156,10 @@
     if (!node) return;
     const items = data.items || [];
     if (!items.length) {
-      node.innerHTML = '<p class="muted-note">暂无主题模型结果；运行 processing/topic_model.py 后生成。</p>';
+      node.innerHTML = '<p class="muted-note">暂无主题数据。</p>';
       return;
     }
-    const note = '<p class="chart-note">' + esc(data.method || "TF-IDF + NMF") +
-      ' · K=' + esc(data.k || 0) + ' · 文档 ' + esc(data.document_count || 0) +
-      ' · 词表 ' + esc(data.vocabulary || 0) + '</p>';
+    const note = '<p class="chart-note">' + esc(data.k || 0) + ' 个主题</p>';
     node.innerHTML = note + items.map(function (topic) {
       const tags = (topic.terms || []).map(function (word) {
         return '<span class="mini-tag">' + esc(word) + '</span>';

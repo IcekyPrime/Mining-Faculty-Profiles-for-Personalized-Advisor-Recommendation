@@ -1,0 +1,853 @@
+{
+  "method": "实体消歧（重名检测）+ 数据质量矛盾检测 + 修复计划",
+  "name_collisions": [
+    {
+      "name": "杨旸",
+      "count": 2,
+      "risk": "低",
+      "same_college": false,
+      "same_direction": false,
+      "members": [
+        {
+          "id": 90,
+          "name": "杨旸",
+          "name_pinyin": "yang yang",
+          "college": "计算机学院",
+          "institute": "通用人工智能研究所",
+          "title": "教授",
+          "research_directions": "机器学习、大语言模型等前沿 AI 技术在生物、化学、材料科学及医学等关键科学领域的创新应用",
+          "email": "alayman@sjtu.edu.cn",
+          "is_advisor": true
+        },
+        {
+          "id": 969,
+          "name": "杨旸",
+          "name_pinyin": "yang yang",
+          "college": "人工智能学院",
+          "institute": "",
+          "title": "教授",
+          "research_directions": "统计物理与复杂网络的交叉领域",
+          "email": "angelayang@sjtu.edu.cn",
+          "is_advisor": true
+        }
+      ]
+    },
+    {
+      "name": "林树靖",
+      "count": 2,
+      "risk": "中",
+      "same_college": false,
+      "same_direction": true,
+      "members": [
+        {
+          "id": 357,
+          "name": "林树靖",
+          "name_pinyin": "lin shujing",
+          "college": "自动化与感知学院",
+          "institute": "薄膜与微细技术教育部重点实验室",
+          "title": "助理研究员",
+          "research_directions": "1、MEMS技术研究；\n2、生物微流控芯片和柔性电子研究；\n3、肿瘤早期检测技术研究",
+          "email": "Aaron.lin@sjtu.edu.cn",
+          "is_advisor": true
+        },
+        {
+          "id": 594,
+          "name": "林树靖",
+          "name_pinyin": "lin shujing",
+          "college": "集成电路学院",
+          "institute": "电磁与智能系统研究所",
+          "title": "助理研究员",
+          "research_directions": "1、MEMS技术研究；\n2、生物微流控芯片和柔性电子研究；\n3、肿瘤早期检测技术研究",
+          "email": "aaron.lin@sjtu.edu.cn",
+          "is_advisor": true
+        }
+      ]
+    },
+    {
+      "name": "王辉",
+      "count": 2,
+      "risk": "低",
+      "same_college": false,
+      "same_direction": false,
+      "members": [
+        {
+          "id": 668,
+          "name": "王辉",
+          "name_pinyin": "wang hui",
+          "college": "集成电路学院",
+          "institute": "微纳器件与集成系统研究所",
+          "title": "教授",
+          "research_directions": "1. 高速有线通信与有线接口芯片 2. 高数据率高能效无线通信芯片 3. 射频收发芯片与电源管理芯片 4. 高性能频率综合与时钟芯片",
+          "email": "ihuiwang@sjtu.edu.cn",
+          "is_advisor": true
+        },
+        {
+          "id": 868,
+          "name": "王辉",
+          "name_pinyin": "wang hui",
+          "college": "电气工程学院",
+          "institute": "",
+          "title": "教授",
+          "research_directions": "输变电设备状态监测与智能化",
+          "email": "wanghui8203@sjtu.edu.cn",
+          "is_advisor": true
+        }
+      ]
+    },
+    {
+      "name": "赵阳",
+      "count": 2,
+      "risk": "高",
+      "same_college": true,
+      "same_direction": false,
+      "members": [
+        {
+          "id": 754,
+          "name": "赵阳",
+          "name_pinyin": "yang zhao",
+          "college": "集成电路学院",
+          "institute": "光子学与通信研究所",
+          "title": "副研究员",
+          "research_directions": "主要从事雷达探测与成像相关研究，利用光子硬件宽带、高并行特点，结合模型与算法协同创新，提升多样场景应用能力，在IEEE TMTT、IEEE TVT等期刊发表多篇",
+          "email": "zhaoyang20@sjtu.edu.cn",
+          "is_advisor": true
+        },
+        {
+          "id": 755,
+          "name": "赵阳",
+          "name_pinyin": "yang zhao",
+          "college": "集成电路学院",
+          "institute": "芯片设计与EDA研究所",
+          "title": "副研究员",
+          "research_directions": "1.医疗级超低功耗生物传感芯片设计 2.超低功耗生物信号智能处理芯片设计 3.用于生物传感的高能效能量回收芯片设计",
+          "email": "yangzhao90@sjtu.edu.cn",
+          "is_advisor": true
+        }
+      ]
+    }
+  ],
+  "disambiguation_suggestions": [
+    {
+      "name": "杨旸",
+      "count": 2,
+      "risk": "低",
+      "suggestion": "在搜索和推荐结果中用「姓名（学院，职称）」显示",
+      "disambiguated": {
+        "90": "杨旸（计算机学院，教授）",
+        "969": "杨旸（人工智能学院，教授）"
+      },
+      "search_hint": "搜索时建议输入「姓名 + 学院名」或「姓名 + 拼音」来区分"
+    },
+    {
+      "name": "林树靖",
+      "count": 2,
+      "risk": "中",
+      "suggestion": "在搜索和推荐结果中用「姓名（学院，职称）」显示",
+      "disambiguated": {
+        "357": "林树靖（自动化与感知学院，助理研究员）",
+        "594": "林树靖（集成电路学院，助理研究员）"
+      },
+      "search_hint": "搜索时建议输入「姓名 + 学院名」或「姓名 + 拼音」来区分"
+    },
+    {
+      "name": "王辉",
+      "count": 2,
+      "risk": "低",
+      "suggestion": "在搜索和推荐结果中用「姓名（学院，职称）」显示",
+      "disambiguated": {
+        "668": "王辉（集成电路学院，教授）",
+        "868": "王辉（电气工程学院，教授）"
+      },
+      "search_hint": "搜索时建议输入「姓名 + 学院名」或「姓名 + 拼音」来区分"
+    },
+    {
+      "name": "赵阳",
+      "count": 2,
+      "risk": "高",
+      "suggestion": "在搜索和推荐结果中用「姓名（学院，职称）」显示",
+      "disambiguated": {
+        "754": "赵阳（集成电路学院，副研究员）",
+        "755": "赵阳（集成电路学院，副研究员）"
+      },
+      "search_hint": "搜索时建议输入「姓名 + 学院名」或「姓名 + 拼音」来区分"
+    }
+  ],
+  "quality_issues": {
+    "h_index_gt_paper_count": {
+      "count": 159,
+      "ratio": 0.206,
+      "samples": [
+        {
+          "id": 3,
+          "name": "陈海波",
+          "h_index": 47,
+          "paper_count": 7
+        },
+        {
+          "id": 40,
+          "name": "李健",
+          "h_index": 95,
+          "paper_count": 50
+        },
+        {
+          "id": 53,
+          "name": "陈昊鹏",
+          "h_index": 19,
+          "paper_count": 15
+        },
+        {
+          "id": 56,
+          "name": "姜丽红",
+          "h_index": 4,
+          "paper_count": 2
+        },
+        {
+          "id": 104,
+          "name": "陈黎兴",
+          "h_index": 24,
+          "paper_count": 8
+        },
+        {
+          "id": 123,
+          "name": "徐磊",
+          "h_index": 42,
+          "paper_count": 25
+        },
+        {
+          "id": 155,
+          "name": "沈耀",
+          "h_index": 30,
+          "paper_count": 12
+        },
+        {
+          "id": 158,
+          "name": "赵涵",
+          "h_index": 38,
+          "paper_count": 18
+        },
+        {
+          "id": 184,
+          "name": "黄维然",
+          "h_index": 17,
+          "paper_count": 2
+        },
+        {
+          "id": 192,
+          "name": "唐飞龙",
+          "h_index": 27,
+          "paper_count": 6
+        },
+        {
+          "id": 230,
+          "name": "李颉",
+          "h_index": 57,
+          "paper_count": 32
+        },
+        {
+          "id": 247,
+          "name": "王磊",
+          "h_index": 9,
+          "paper_count": 3
+        },
+        {
+          "id": 248,
+          "name": "吴亚东",
+          "h_index": 19,
+          "paper_count": 1
+        },
+        {
+          "id": 251,
+          "name": "黄征",
+          "h_index": 41,
+          "paper_count": 20
+        },
+        {
+          "id": 258,
+          "name": "沈备军",
+          "h_index": 19,
+          "paper_count": 13
+        },
+        {
+          "id": 266,
+          "name": "吴奇",
+          "h_index": 6,
+          "paper_count": 1
+        },
+        {
+          "id": 298,
+          "name": "陈卫东",
+          "h_index": 49,
+          "paper_count": 20
+        },
+        {
+          "id": 408,
+          "name": "苏奇",
+          "h_index": 22,
+          "paper_count": 20
+        },
+        {
+          "id": 414,
+          "name": "田园",
+          "h_index": 22,
+          "paper_count": 1
+        },
+        {
+          "id": 466,
+          "name": "于文彬",
+          "h_index": 22,
+          "paper_count": 20
+        }
+      ],
+      "fix_suggestion": "159 位教师 h_index > paper_count，可能原因：(a) h_index 包含不在库中的论文；(b) paper_count 只统计库内论文。修复建议：将 h_index 截断到 min(h_index, paper_count)，或标记为 h_index_capped。",
+      "fix_sql": "UPDATE teachers SET h_index = paper_count WHERE h_index > paper_count AND paper_count IS NOT NULL AND paper_count > 0;"
+    },
+    "h_index_no_citation": {
+      "count": 42,
+      "ratio": 0.054,
+      "samples": [
+        {
+          "id": 406,
+          "name": "宋磊",
+          "h_index": 25,
+          "citation_count": null
+        },
+        {
+          "id": 519,
+          "name": "邓晓",
+          "h_index": 34,
+          "citation_count": null
+        },
+        {
+          "id": 653,
+          "name": "孙舒",
+          "h_index": 42,
+          "citation_count": null
+        },
+        {
+          "id": 659,
+          "name": "陶梅霞",
+          "h_index": 62,
+          "citation_count": null
+        },
+        {
+          "id": 661,
+          "name": "田晓华",
+          "h_index": 33,
+          "citation_count": null
+        },
+        {
+          "id": 691,
+          "name": "吴林晟",
+          "h_index": 28,
+          "citation_count": null
+        },
+        {
+          "id": 711,
+          "name": "徐奕",
+          "h_index": 44,
+          "citation_count": null
+        },
+        {
+          "id": 724,
+          "name": "杨卓青",
+          "h_index": 24,
+          "citation_count": null
+        },
+        {
+          "id": 728,
+          "name": "叶瑶瑶",
+          "h_index": 20,
+          "citation_count": null
+        },
+        {
+          "id": 729,
+          "name": "义理林",
+          "h_index": 38,
+          "citation_count": null
+        },
+        {
+          "id": 731,
+          "name": "应忍冬",
+          "h_index": 19,
+          "citation_count": null
+        },
+        {
+          "id": 738,
+          "name": "翟广涛",
+          "h_index": 71,
+          "citation_count": null
+        },
+        {
+          "id": 741,
+          "name": "张丛春",
+          "h_index": 21,
+          "citation_count": null
+        },
+        {
+          "id": 757,
+          "name": "钟民",
+          "h_index": 19,
+          "citation_count": null
+        },
+        {
+          "id": 767,
+          "name": "朱逸萧",
+          "h_index": 24,
+          "citation_count": null
+        },
+        {
+          "id": 768,
+          "name": "诸葛群碧",
+          "h_index": 33,
+          "citation_count": null
+        },
+        {
+          "id": 794,
+          "name": "贺兴",
+          "h_index": 24,
+          "citation_count": null
+        },
+        {
+          "id": 795,
+          "name": "侯川川",
+          "h_index": 7,
+          "citation_count": null
+        },
+        {
+          "id": 808,
+          "name": "姜山",
+          "h_index": 17,
+          "citation_count": null
+        },
+        {
+          "id": 811,
+          "name": "金之俭",
+          "h_index": 37,
+          "citation_count": null
+        }
+      ],
+      "fix_suggestion": "42 位教师有 h_index 但无引用数。修复建议：从 Google Scholar 补录引用数，或暂时将 citation_count 设为 NULL 并在 UI 标注「未收录」。",
+      "fix_sql": "-- 补录引用数需外部数据源，此处仅标记：\nUPDATE teachers SET citation_count = NULL WHERE h_index > 0 AND (citation_count IS NULL OR citation_count = 0);"
+    },
+    "paper_count_zero_but_has_papers": {
+      "count": 18,
+      "samples": [
+        {
+          "id": 653,
+          "name": "孙舒",
+          "paper_count": null,
+          "actual_papers": 30
+        },
+        {
+          "id": 703,
+          "name": "熊箭",
+          "paper_count": null,
+          "actual_papers": 13
+        },
+        {
+          "id": 711,
+          "name": "徐奕",
+          "paper_count": null,
+          "actual_papers": 17
+        },
+        {
+          "id": 713,
+          "name": "闫浩",
+          "paper_count": null,
+          "actual_papers": 12
+        },
+        {
+          "id": 738,
+          "name": "翟广涛",
+          "paper_count": null,
+          "actual_papers": 2
+        },
+        {
+          "id": 757,
+          "name": "钟民",
+          "paper_count": null,
+          "actual_papers": 7
+        },
+        {
+          "id": 768,
+          "name": "诸葛群碧",
+          "paper_count": null,
+          "actual_papers": 27
+        },
+        {
+          "id": 794,
+          "name": "贺兴",
+          "paper_count": null,
+          "actual_papers": 10
+        },
+        {
+          "id": 808,
+          "name": "姜山",
+          "paper_count": null,
+          "actual_papers": 7
+        },
+        {
+          "id": 827,
+          "name": "柳璐",
+          "paper_count": null,
+          "actual_papers": 10
+        },
+        {
+          "id": 842,
+          "name": "罗响",
+          "paper_count": null,
+          "actual_papers": 35
+        },
+        {
+          "id": 845,
+          "name": "马柯",
+          "paper_count": null,
+          "actual_papers": 4
+        },
+        {
+          "id": 854,
+          "name": "盛杰",
+          "paper_count": null,
+          "actual_papers": 6
+        },
+        {
+          "id": 858,
+          "name": "宋辉",
+          "paper_count": null,
+          "actual_papers": 10
+        },
+        {
+          "id": 861,
+          "name": "孙弢",
+          "paper_count": null,
+          "actual_papers": 5
+        },
+        {
+          "id": 867,
+          "name": "王晗（电力系统）",
+          "paper_count": null,
+          "actual_papers": 7
+        },
+        {
+          "id": 893,
+          "name": "解大",
+          "paper_count": null,
+          "actual_papers": 40
+        },
+        {
+          "id": 894,
+          "name": "谢宁",
+          "paper_count": null,
+          "actual_papers": 1
+        }
+      ],
+      "fix_suggestion": "18 位教师 paper_count=0 但库中有论文记录。修复建议：UPDATE 修正 paper_count。",
+      "fix_sql": "UPDATE teachers SET paper_count = (SELECT COUNT(*) FROM papers WHERE papers.teacher_id = teachers.id) WHERE paper_count = 0 AND EXISTS (SELECT 1 FROM papers WHERE papers.teacher_id = teachers.id LIMIT 1);"
+    },
+    "paper_count_gt0_no_papers": {
+      "count": 49,
+      "samples": [
+        {
+          "id": 17,
+          "name": "陈露",
+          "paper_count": 51
+        },
+        {
+          "id": 49,
+          "name": "宋卓然",
+          "paper_count": 15
+        },
+        {
+          "id": 55,
+          "name": "胡畔",
+          "paper_count": 18
+        },
+        {
+          "id": 61,
+          "name": "于晗",
+          "paper_count": 6
+        },
+        {
+          "id": 65,
+          "name": "刘思学",
+          "paper_count": 46
+        },
+        {
+          "id": 67,
+          "name": "陶表帅",
+          "paper_count": 14
+        },
+        {
+          "id": 69,
+          "name": "汪宇霆",
+          "paper_count": 22
+        },
+        {
+          "id": 71,
+          "name": "尹强",
+          "paper_count": 29
+        },
+        {
+          "id": 101,
+          "name": "郑伟龙",
+          "paper_count": 37
+        },
+        {
+          "id": 126,
+          "name": "张保稳",
+          "paper_count": 60
+        },
+        {
+          "id": 128,
+          "name": "张晓涵",
+          "paper_count": 69
+        },
+        {
+          "id": 138,
+          "name": "侯勤胜",
+          "paper_count": 6
+        },
+        {
+          "id": 150,
+          "name": "李超",
+          "paper_count": 71
+        },
+        {
+          "id": 175,
+          "name": "郑圣安",
+          "paper_count": 15
+        },
+        {
+          "id": 182,
+          "name": "贺可强",
+          "paper_count": 13
+        },
+        {
+          "id": 186,
+          "name": "李承璋",
+          "paper_count": 49
+        },
+        {
+          "id": 190,
+          "name": "罗欣剑",
+          "paper_count": 16
+        },
+        {
+          "id": 205,
+          "name": "胡宏盛",
+          "paper_count": 24
+        },
+        {
+          "id": 216,
+          "name": "邢朝平",
+          "paper_count": 15
+        },
+        {
+          "id": 224,
+          "name": "吴晨涛",
+          "paper_count": 47
+        }
+      ],
+      "fix_suggestion": "49 位教师 paper_count>0 但库中无论文记录。可能原因：论文被删除但未更新 paper_count。修复建议：将 paper_count 设为 0，或补录缺失论文。",
+      "fix_sql": "UPDATE teachers SET paper_count = 0 WHERE paper_count > 0 AND NOT EXISTS (SELECT 1 FROM papers WHERE papers.teacher_id = teachers.id);"
+    },
+    "year_abnormal": {
+      "count": 31,
+      "samples": [
+        {
+          "id": 1246,
+          "teacher_id": 242,
+          "title": "Hanlin Liu, Xiao Wang, Kang Yang, Yu Yu. \"BitGC: Garbled Cir",
+          "year": 1988
+        },
+        {
+          "id": 1985,
+          "teacher_id": 338,
+          "title": "【1】 跨源遥感影像检索系统[简称:CSRSRetrieval] V 1.0，登记号: 2020SR1198160",
+          "year": 1981
+        },
+        {
+          "id": 2968,
+          "teacher_id": 433,
+          "title": "直流多微网系统的统一分布式控制方法及系统，专利号：ZL201810371979.1, 中国发明专利.",
+          "year": 1979
+        },
+        {
+          "id": 3019,
+          "teacher_id": 439,
+          "title": "[9]     Chensheng Liu; Min Zhou; Jing Wu; Chengnian Long; De",
+          "year": 1959
+        },
+        {
+          "id": 3280,
+          "teacher_id": 466,
+          "title": "[12]   He C, Wang Y, Yu W, et al. Underwater target localiza",
+          "year": 1976
+        },
+        {
+          "id": 3387,
+          "teacher_id": 474,
+          "title": ", 2025, 11, eadv1962.",
+          "year": 1962
+        },
+        {
+          "id": 5642,
+          "teacher_id": 560,
+          "title": "3. Shuyun Zheng, Qiyu Huang*, Design of a tunable monolayer ",
+          "year": 1958
+        },
+        {
+          "id": 5643,
+          "teacher_id": 560,
+          "title": "doi: 10.1016/j.optmat.2021.111958",
+          "year": 1958
+        },
+        {
+          "id": 6105,
+          "teacher_id": 578,
+          "title": "Yunfeng Guan, \"A Multi-Antenna Pilot Predistortion Scheme an",
+          "year": 1978
+        },
+        {
+          "id": 7777,
+          "teacher_id": 670,
+          "title": ", Wang R., Chen J., Zou W. High-accuracy optical convolution",
+          "year": 1978
+        },
+        {
+          "id": 8814,
+          "teacher_id": 714,
+          "title": "Minglu Zhu, Qiongfeng Shi, Tianyiyi He, Zhiran Yi, Yiming Ma",
+          "year": 1952
+        },
+        {
+          "id": 9480,
+          "teacher_id": 760,
+          "title": "6.Lin L., Zhou L., Wang R., and Yin W. Y.,“Electrothermal Ef",
+          "year": 1963
+        },
+        {
+          "id": 9522,
+          "teacher_id": 763,
+          "title": "Yan Li Zou, Jie Zhu , \"Controlling projective synchronizatio",
+          "year": 1970
+        },
+        {
+          "id": 10243,
+          "teacher_id": 795,
+          "title": "[10]\t侯川川,刘澳,朱淼,吴志坚.基于功率同步控制的逆变器并网相位误差机理[J].中国电机工程学报, 2024, 4",
+          "year": 1974
+        },
+        {
+          "id": 10466,
+          "teacher_id": 800,
+          "title": "Fan F, Huang W, Tai N, et al. A conditional depreciation bal",
+          "year": 1952
+        },
+        {
+          "id": 10468,
+          "teacher_id": 801,
+          "title": "2. Huang Xingyi, Toshikatsu Tanaka, (eds): Polymer Composite",
+          "year": 1971
+        },
+        {
+          "id": 10526,
+          "teacher_id": 817,
+          "title": "[1]Jiamei Li, Qian Ai, Shuangrui Yin and Ran Hao. An aggrega",
+          "year": 1964
+        },
+        {
+          "id": 10736,
+          "teacher_id": 825,
+          "title": "10、上海交通大学，DongLIU;FeiCHEN;JiamingWENG\t一种混合系统模型的主动配电网信息物理融合控制",
+          "year": 1962
+        },
+        {
+          "id": 10977,
+          "teacher_id": 843,
+          "title": "9.黄君仪，韩华，许国，路正美，粟梅。一种用于FHSM控制的BSRC实现低压侧ZCS和低电流有效值的谐振腔设计方法[J]",
+          "year": 1959
+        },
+        {
+          "id": 11044,
+          "teacher_id": 844,
+          "title": "[5] 风电机组阻抗特性分析软件，登记号：2022SR1471962",
+          "year": 1962
+        }
+      ],
+      "fix_suggestion": "31 篇论文年份异常（<1990 或 >2027）。修复建议：将异常年份设为 NULL 或修正为合理值。",
+      "fix_sql": "UPDATE papers SET year = NULL WHERE year > 2027 OR year < 1990;"
+    },
+    "discipline_all_null": {
+      "count": 773,
+      "total": 773,
+      "fix_suggestion": "discipline 字段 773/773 为 NULL（100%）。修复建议：从 college 字段映射（如计算机学院 → 计算机科学），或从 research_directions 关键词推断。",
+      "fix_sql": "UPDATE teachers SET discipline = CASE\n  WHEN college LIKE '%计算机%' THEN '计算机科学'\n  WHEN college LIKE '%电气%' THEN '电气工程'\n  WHEN college LIKE '%机械%' THEN '机械工程'\n  WHEN college LIKE '%材料%' THEN '材料科学'\n  WHEN college LIKE '%生命%' THEN '生命科学'\n  WHEN college LIKE '%化学%' THEN '化学'\n  WHEN college LIKE '%物理%' THEN '物理学'\n  WHEN college LIKE '%数学%' THEN '数学'\n  ELSE NULL\nEND WHERE discipline IS NULL;"
+    },
+    "paper_citation_null": {
+      "count": 10696,
+      "total": 15083,
+      "ratio": 0.709,
+      "fix_suggestion": "10696/15083 (71%) 论文 citation_count 为 NULL。修复建议：从 Semantic Scholar / Crossref 批量补录。",
+      "fix_sql": "-- 需外部 API 批量补录，无法用纯 SQL 修复"
+    }
+  },
+  "fix_plan": [
+    {
+      "issue": "paper_count_zero_but_has_papers",
+      "priority": "高",
+      "count": 18,
+      "reason": "paper_count 与实际论文数不一致，影响排序和评分",
+      "fix_suggestion": "18 位教师 paper_count=0 但库中有论文记录。修复建议：UPDATE 修正 paper_count。",
+      "fix_sql": "UPDATE teachers SET paper_count = (SELECT COUNT(*) FROM papers WHERE papers.teacher_id = teachers.id) WHERE paper_count = 0 AND EXISTS (SELECT 1 FROM papers WHERE papers.teacher_id = teachers.id LIMIT 1);"
+    },
+    {
+      "issue": "paper_count_gt0_no_papers",
+      "priority": "高",
+      "count": 49,
+      "reason": "paper_count 虚高，误导学术能力评估",
+      "fix_suggestion": "49 位教师 paper_count>0 但库中无论文记录。可能原因：论文被删除但未更新 paper_count。修复建议：将 paper_count 设为 0，或补录缺失论文。",
+      "fix_sql": "UPDATE teachers SET paper_count = 0 WHERE paper_count > 0 AND NOT EXISTS (SELECT 1 FROM papers WHERE papers.teacher_id = teachers.id);"
+    },
+    {
+      "issue": "year_abnormal",
+      "priority": "高",
+      "count": 31,
+      "reason": "异常年份影响时间序列分析和趋势检测",
+      "fix_suggestion": "31 篇论文年份异常（<1990 或 >2027）。修复建议：将异常年份设为 NULL 或修正为合理值。",
+      "fix_sql": "UPDATE papers SET year = NULL WHERE year > 2027 OR year < 1990;"
+    },
+    {
+      "issue": "h_index_gt_paper_count",
+      "priority": "中",
+      "count": 159,
+      "reason": "h_index 逻辑矛盾，可能影响评分",
+      "fix_suggestion": "159 位教师 h_index > paper_count，可能原因：(a) h_index 包含不在库中的论文；(b) paper_count 只统计库内论文。修复建议：将 h_index 截断到 min(h_index, paper_count)，或标记为 h_index_capped。",
+      "fix_sql": "UPDATE teachers SET h_index = paper_count WHERE h_index > paper_count AND paper_count IS NOT NULL AND paper_count > 0;"
+    },
+    {
+      "issue": "h_index_no_citation",
+      "priority": "中",
+      "count": 42,
+      "reason": "引用数缺失，影响引用维度评分",
+      "fix_suggestion": "42 位教师有 h_index 但无引用数。修复建议：从 Google Scholar 补录引用数，或暂时将 citation_count 设为 NULL 并在 UI 标注「未收录」。",
+      "fix_sql": "-- 补录引用数需外部数据源，此处仅标记：\nUPDATE teachers SET citation_count = NULL WHERE h_index > 0 AND (citation_count IS NULL OR citation_count = 0);"
+    },
+    {
+      "issue": "discipline_all_null",
+      "priority": "低",
+      "count": 773,
+      "reason": "学科字段完全为空，影响按学科筛选",
+      "fix_suggestion": "discipline 字段 773/773 为 NULL（100%）。修复建议：从 college 字段映射（如计算机学院 → 计算机科学），或从 research_directions 关键词推断。",
+      "fix_sql": "UPDATE teachers SET discipline = CASE\n  WHEN college LIKE '%计算机%' THEN '计算机科学'\n  WHEN college LIKE '%电气%' THEN '电气工程'\n  WHEN college LIKE '%机械%' THEN '机械工程'\n  WHEN college LIKE '%材料%' THEN '材料科学'\n  WHEN college LIKE '%生命%' THEN '生命科学'\n  WHEN college LIKE '%化学%' THEN '化学'\n  WHEN college LIKE '%物理%' THEN '物理学'\n  WHEN college LIKE '%数学%' THEN '数学'\n  ELSE NULL\nEND WHERE discipline IS NULL;"
+    },
+    {
+      "issue": "paper_citation_null",
+      "priority": "低",
+      "count": 10696,
+      "reason": "论文级引用缺失，影响论文排序",
+      "fix_suggestion": "10696/15083 (71%) 论文 citation_count 为 NULL。修复建议：从 Semantic Scholar / Crossref 批量补录。",
+      "fix_sql": "-- 需外部 API 批量补录，无法用纯 SQL 修复"
+    }
+  ]
+}

@@ -1,537 +1,637 @@
 # Mining Faculty Profiles for Personalized Advisor Recommendation
 
-上海交通大学五学院导师画像与选导师推荐系统（AI3602 数据挖掘课程项目）。
+A Flask + SQLite advisor-recommendation web app for students. Built around three core capabilities: **structured retrieval, multi-dimensional scoring, and network-based insight analysis** — all running in a single service with no external dependencies.
 
-抓取学院官网、选课社区与学术数据库的公开信息，用课程中的方法做处理，最后提供一个可检索、
-可比较的导师档案应用。当前接口版本 **v2.7.0**：在 v1.9 的 AI 查询/联网补全/数据工坊/BM25
-底座上，合入 GitHub v2.7 的对话式导师助手（多轮对话、工具调用、arXiv/Crossref/官网来源）、
-桌面底部 AI 抽屉、英文/拼音姓名检索与移动端触控修复；详见
-[`docs/GitHub-v2.7-同步与合并.md`](docs/GitHub-v2.7-同步与合并.md)、
-[`docs/v1.9-合并说明.md`](docs/v1.9-合并说明.md) 与
-[`docs/数据挖掘改进路线.md`](docs/数据挖掘改进路线.md)；底层修复与公开项目对照见
-[`docs/底层审查与数据挖掘改进.md`](docs/底层审查与数据挖掘改进.md)；本轮把检索、主题模型、
-聚类与关联规则改为可配置/语料自学习组件，算法与泛化边界见
-[`docs/数据挖掘-算法与泛化说明.md`](docs/数据挖掘-算法与泛化说明.md)。
+## Quick Start
 
-![v1.9 首页（浅色）](docs/v1.9-首页.png)
+```bash
+# Method 1: one-click launch (auto-creates venv, installs deps, starts on :8765)
+run.bat
 
-![v1.9 检索结果与 BM25 排序](docs/v1.9-检索结果.png)
+# Method 2: manual
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+python run_pipeline.py          # optional: one-time data pipeline (keyword → cluster → topic → community → score)
+.venv\Scripts\python launcher.py
+```
 
-![AI 查询](docs/v1.7-查询页.png)
+Then open [http://127.0.0.1:8765](http://127.0.0.1:8765). `run.bat` supports `--no-browser` and a custom port.
 
-![数据工坊：导入、清洗与分类入库](docs/v1.9-数据工坊.png)
+## Feature Overview
 
-![移动端 AI 助手：本地证据 + 可选模型](docs/mobile-ai.png)
+### 1. Structured Retrieval (BM25F + Topic Hybrid)
 
-![导师名录](docs/v1.6-查询页.png)
+| Item | Detail |
+|---|---|
+| Algorithm | **BM25F** multi-field weighted retrieval (directions 2.0, keywords 1.8, papers 1.6, courses 1.2, college 1.0, name 0.9) + **NMF topic model** (K=8) two-way fusion |
+| Parameters | BM25 k1=1.5, b=0.75; topic fusion weight 0.35 |
+| Indexing | **Teacher-centric**: paper titles and course names are rolled up into the teacher record for multi-field scoring (not independent indices) |
+| Index rebuild | Auto-rebuilds when `mentor.db` mtime/size changes; `search_corpus` uses `@lru_cache` keyed on `(path, mtime, size)` |
+| Chinese handling | Light segmentation: Chinese bigrams + English/CJK tokens (no jieba dependency) |
+| Synonym expansion | Built-in direction synonym table (~40+ entries), e.g. `CV` / `计算机视觉` / `视觉` all hit the same concept |
+| Evaluation | 10-query gold standard set: BM25 NDCG@10 **0.733**, two-way hybrid **0.770** |
+| Course retrieval | BM25 over `courses.course_name` + teacher fallback, supports `?course_only=1` |
 
-![设置抽屉：AI 配置](docs/v1.7-设置页.png)
+### 2. Multi-dimensional Scoring
 
-![档案页：联网补全入口](docs/v1.7-档案页.png)
+Scoring is computed in two layers.
 
-![检索进度条](docs/v1.2-检索进度.png)
+**Processing layer** (`run_pipeline.py`, written to `processing` table, **not** in the Flask hot path):
 
-![数据概况](docs/v1.3-概况页.png)
+| Step | Method | Output |
+|---|---|---|
+| Keyword extraction | TF-IDF (sklearn) + domain lexicon | `processing.keywords` (top 20) |
+| Text clustering | KMeans (K=24), TF-IDF vectors | `processing.cluster` |
+| Topic modeling | NMF (K=8) on teacher text | `data/exports/topics.json` |
+| Collaboration network | Paper co-authorship (min 2 co-authored papers) → `collab_edges.csv` | 729 nodes / 2,938 edges |
+| Community detection | Louvain on collaboration graph | `processing.community` |
+| Personal PageRank | NetworkX Personalized PageRank (alpha=0.85) | `processing.pagerank` |
+| HITS | HITS on the same collaboration graph | `processing.hits_authority` / `hits_hub` |
+| Teaching score | Course rating (weight 0.6) + course count (0.4), z-scored | `processing.teaching_score` |
+| Final score | 0.2×citation + 0.15×H-index + 0.35×papers + 0.1×teaching + 0.2×collab | `processing.score` (0-100) |
 
-![档案页](docs/v1.1-档案页.png)
+**API layer** (`app/mining.py`, read from `processing` table on every request, **no heavy computation**):
 
-![档案页 · 人脉分区](docs/v1.1-档案页-人脉.png)
+- `scores_map`: reads `processing` table → `combine_scores` → returns `{teacher_id: score}`
+- `score_breakdown`: computes four-dimension breakdown from `teachers` + `courses` tables
+- `similar_pairs`: **TF-IDF + cosine similarity** on teacher text (top 8 per teacher, ≥0.6), results cached in `data/exports/similar_pairs.json` (rebuilt when `mentor.db` changes)
+- `association_rules`: **Apriori** on teacher keyword tags, support ≥0.05, confidence ≥0.6, lift ≥1.5
+- `anomalies`: z-score on H-index (|z|>3), teaching coverage, research direction sparsity
 
-窄屏（500px）与亮色主题：`docs/v1.3-窄屏.png`、`docs/v1.2-封面-亮色.png`、
-`docs/v1.1-洞察页-亮色.png`。
+### 3. Collaboration Network Insights
 
-## 功能
+| Metric | Method |
+|---|---|
+| Degree / Betweenness / Clustering coefficient | NetworkX on the collaboration graph (729 nodes / 2,938 edges, min 2 co-authored papers) |
+| Personal PageRank | NetworkX Personalized PageRank (alpha=0.85), per-teacher score |
+| HITS authority / hub | HITS on the same graph |
+| Bridge edges | Betweenness > 2× median AND edge weight ≥ 3 |
+| Top-N | Top 50 by each metric, exposed via `GET /api/network/*` |
 
-- 按姓名、拼音、研究方向、关键词、研究所、职称检索，多级匹配打分
-- 按学院筛选，可只看博导、只看有课程评分的教师
-- 七种排序：综合评分、改进评分（v2）、学术能力、教学口碑、相关度、BM25、主题相关度；
-  AI 查询页与导师名录页各自保存排序状态，互不串改，切换排序不会跳页
-- **中英双语**：设置页可切换中文/English；导航、搜索、排序、AI 卡与设置文案即时翻译，
-  检索条件保留在 URL 中
-- **移动端**：Android WebView 离线工程已同步 v2.7（`versionCode 18`），数据 773 位教师 /
-  15,083 篇论文；桌面端通过「设置 → 移动端预览」打开 `/mobile/` 预览同一套名录与档案界面
-- **移动端 AI 助手（v2.7 同步）**：底部可拖拽三态抽屉，基于离线教师库做意图识别与
-  RAG 证据检索，返回教师卡、命中依据与公开主页；可选 OpenAI 兼容 API 先检索后生成，失败
-  自动回退规则回答。支持中文姓名、英文姓名与正反拼音检索；关系类问题（合作者/团队/实验室）
-  会沿合作网络补充高权重邻居并说明 `graph_reason`；保留本机端点免 Key、测试连接、
-  URL 白名单与超时保护，并补回上游的抽屉触控/焦点修复。Key 仅存本机 WebView。详见
-  [`docs/移动端-AI助手与打包.md`](docs/移动端-AI助手与打包.md)
-- 三个功能区并列切换：**AI 查询** / **导师名录** / **数据概况**；项目说明收敛进
-  「设置」抽屉，不再和功能抢一级入口。档案页再分 **概览 / 学术 / 教学 / 人脉**
-  四块，切换只做显示，不重排原布局
-- AI 查询页：一句关键词、学院胶囊与常用检索 chips；提交后自动进入名录页，
-  并在结果上方显示检索进度
-- 「设置」抽屉：深浅色主题选择（与顶栏按钮、详情图表联动）、项目介绍、数据来源、
-  两套评分口径、处理层方法与已知限制；首页和数据工坊共用同一个抽屉，进入工坊后
-  设置入口不再消失，表单支持未保存提示、焦点陷阱和保存/测试防重复提交
-- 首页封面使用真实校园照片（上海交大闵行校区图书馆，CC BY-SA 4.0，
-  见 [`docs/图片来源.md`](docs/图片来源.md)），随深浅色主题调整明度
-- 提交检索后自动切到名录页，在结果上方显示分阶段进度条：
-  解析条件 → 匹配姓名与关键词 → 排序 → 生成列表
-- 数据洞察页：学院分布、字段覆盖率、两套评分分布、自动 K 的研究方向簇、23 个研究相似社区、
-  关联规则，以及 TF-IDF + NMF 主题模型（主题词、主题数与词表规模）
-- 导师档案：评分构成（五维百分位）、数据完整度、能力雷达、合作网络、相似导师、
-  讲授课程与评分、代表论文、联系方式
-- 点击研究方向标签即可跳到相关教师；档案页可直接分享（`?teacher=401` / `#/teacher/401`）
-- **我的收藏**：卡片与档案页可收藏导师，顶栏显示收藏数；抽屉内可勾选 2–4 人并排对比
-  综合评分、v2、h 指数、引用、论文、教学评分与数据完整度，支持导出 CSV
-- **检索体验**：输入即自动补全导师（姓名 / 学院 / 职称 / 评分），空输入显示最近 6 条检索；
-  结果卡片对姓名、方向、标签做命中高亮
-- **可分享检索状态**：`q`、`college`、`sort`、`page` 写回 URL，刷新或复制链接可恢复结果与排序
-- **命令面板**：`Ctrl / Cmd + K` 打开，可切换三个功能区、打开收藏/设置、切换主题、
-  搜索导师或复制当前链接；顶栏另有 `⌘K` 入口
-- **AI 自然语言查询（v1.7 / 保留至 v1.9）**：查询页新增「用一句话描述你想找的导师」入口；模型先把需求解析为
-  关键词、学院、职称、博导偏好与排序，再由本地语料执行检索，并给出整体说明与每位候选的推荐理由。
-  没有配置模型时，按钮会引导到设置页，不会静默退回关键词检索
-- **对话式导师助手（v2.7 合入）**：页面底部新增可拖拽 AI 抽屉，支持多轮追问、
-  “再推荐几位”、教师详情、实验室/同研究所、两位教师比较、学院名单与最新成果；
-  本地 BM25 + 合作网络扩展优先，必要时可调用 arXiv、Crossref、公开高校主页；
-  无 Key 时自动使用规则回答，有 Key 时走“规划 → 工具调用 → 总结”。
-  对话历史单独保存在本机 `chat.db`，不随 `mentor.db` 重建而丢失；聊天与 AI 查询共用
-  设置页里的同一套模型配置，避免双 Key
-- **模型配置放在设置**：支持 OpenAI 兼容 `chat/completions` 的 Base URL、模型名和 API Key；
-  联网搜索支持 Tavily / Serper；密钥只保存在服务器本机 `data/ai_config.json`，前端只看到
-  “已配置/未配置”，不会回传密钥原文
-- **联网补全档案（v1.7）**：档案页「联网检索并预览」会搜索公开主页/学院页面，模型只按网页证据抽取
-  职称、研究所、方向、邮箱、主页和简介；页面逐字段展示“当前 vs 建议”，默认只勾选原来为空的字段，
-  已有值必须手动确认才会覆盖
-- **写库与处理层刷新**：确认后先自动备份数据库，再以事务写入选中字段，随后后台依次重跑
-  `keyword_extract → topic_model → similarity_index → ranking → community → clustering → association → score → score_v2`，
-  前端显示每一步状态；关键词、主题画像、相似导师、聚类、评分与档案页会随库更新
-- **BM25F 检索基线（v1.9）**：新增 `sort=bm25`，按姓名/拼音/关键词/研究方向/研究所/职称分字段加权；
-  查询缩写与领域词来自 `data/mining/lexicon.json`，同时从当前语料自动学习“中文（缩写）”写法；
-  索引随数据库 mtime 自动失效，旧排序与评分权重完全不变
-- **通用挖掘组件（本轮新增）**：`app/mining.py` 不依赖 Flask，也不绑定当前数据库；
-  提供中英文分词、NFKC 规范化、外部词典加载、语料缩写学习、TF-IDF + NMF 主题模型、
-  主题查询投影、分数归一化/融合，以及 SVD + K-means 自动选 K
-- **外置词典与语料自学习（本轮新增）**：`data/mining/lexicon.json` 含 26 个别名键和 53 个
-  `areas`；换学科/换学校时替换该 JSON 或设置 `MENTOR_LEXICON_PATH`，不需要改 Python；
-  缩写还可从当前语料的“中文（ML）”写法自动学习
-- **主题相关度（本轮新增）**：`processing/topic_model.py` 用 TF-IDF + NMF 生成主题画像
-  （当前 K=8、773 篇文档、词表 1,254）；`sort=topic` 在 BM25 召回集内按 0.6/0.4 融合主题分数，
-  NDCG@10 从 0.768 提升到 0.798，不改变 `score/score2` 权重
-- **主题画像接口（本轮新增）**：`GET /api/mining` 返回方法、K、文档数、词表大小、主题词和
-  词典规模；`/api/insights` 增加 `topics` 区块；教师摘要/详情增加 `topic_primary`、
-  `topic_label`、`topic_distribution`，洞察页新增「主题模型 · TF-IDF + NMF」面板
-- **离线检索评估（v1.9）**：`docs/eval/queries.json` + `scripts/evaluate_retrieval.py`，
-  输出规则 / BM25 / 纯主题 / 混合四种方法的 NDCG@10 / MAP@10 / HitRate@10 / P@5，
-  当前结果 BM25F 0.768、混合 0.798；纯主题 0.097 只作诊断，不单独用于排序。详见
-  `docs/eval/results.md`
-- **课程扩展分析（v2.8）**：7 项数据挖掘课程改进，全部在 `scripts/` 下，不影响原程序。
-  `evaluate_retrieval.py --expanded --kappa --pooling --ablation`：评估集扩容（10→38 条查询）、
-  Cohen's κ 标注一致性、伪相关反馈池、消融实验 + 显著性检验。
-  `recommendation_extensions.py --ltr --student-profile`：LambdaMART 学习排序（NDCG@10 0.867→0.883）、
-  学生画像个性化推荐（5 个 demo 画像）。
-  `teacher_analytics.py --anomaly --fwci --time-decay`：IsolationForest 异常检测（39 人/5%）、
-  FWCI 学院内引用归一化（445 人有 FWCI）、时间衰减分析（hl=5 推荐值）。
-  完整报告见 [`docs/eval/extensions_report.md`](docs/eval/extensions_report.md)
-- **荣誉时间线（本轮新增）**：数据工坊不再用普通逗号切荣誉，`2025年，上海市科技进步一等奖`
-  会保留“年份 + 奖项”的完整关系；服务端统一过滤“国内奖励：/论文奖励：”等分区标题，
-  按年份倒序展示，并在详情接口新增 `honor_stats`（有年份比例、最新年份、近五年数量、类别分布）。
-  `score_v2` 对能解析出年份的称号增加温和时效权重（0.75 下限、10 年半衰期），
-  无年份条目不衰减；原始 `score` 权重不变。详见
-  [`docs/2026-11-26-荣誉年份与挖掘功能改进.md`](docs/2026-11-26-荣誉年份与挖掘功能改进.md)
-- **数据工坊（本轮新增）**：`/workspace` 独立页面支持手动导入 CSV / JSON / XLSX，
-  规则清洗、质量报告、教师/论文/课程分类、重复检测、预览确认后事务入库；
-  可选调用 OpenAI 兼容 API 或本地 Ollama/Qwen 做辅助复核，模型不生成缺失事实；
-  应用前自动备份，入库后可选后台重跑 9 步处理层。任务 token 写入 `?job=`，
-  刷新或复制链接可恢复同一预览；服务重启后中断的处理层任务会自动标记为失败，
-  不会永久停在 running。详见
-  [`docs/数据工坊-导入与清洗.md`](docs/数据工坊-导入与清洗.md)、
-  [`docs/2026-11-26-应用服务与数据工坊加固.md`](docs/2026-11-26-应用服务与数据工坊加固.md)
+### 4. Advisor Recommendation (Optional Reranking)
+
+LightGBM LambdaMART re-ranker, **off by default**. Enable via Settings → "Enable LTR" (or `?ltr=1`).
+
+| Item | Detail |
+|---|---|
+| Model | LightGBM LambdaMART (ranker), trained on pseudo-labels (relevance score as 0-4 grade) |
+| Features | 18-dim: 7 profile (log-capped) + 3 network (pPR / HITS / degree) + 8 retrieval (BM25 / topic / field-hit counts) |
+| Training | `run_pipeline.py --ltr`, artifacts in `data/exports/` (`lgbm_model.txt` / `.json` / `.npz` / `lgbm_features.json`) |
+| Runtime | `LTRCache` loads on startup (or on-demand); ~5-10 ms rerank on the top-60 candidates |
+| Fallback | Falls back to two-way hybrid ranking automatically when no trained model exists |
+
+### 5. Course Search
+
+BM25 over `courses.course_name` + teacher fallback. Returns `courses` / `teachers` / `suggestions`. Supports `?course_only=1`.
+
+### 6. Student Preferences (Optional)
+
+Students can set preferences in the "My Preferences" panel:
+
+- **Research direction**: keyword search against teacher directions
+- **H-index / citation range**: slider filters
+- **Title**: dropdown (professor / associate professor / assistant professor)
+- **Advisor status**: checkbox filter
+- **Teaching rating range**: slider filters
+
+All preferences are applied as API query parameters and **do not modify the base ranking**.
+
+### 7. Course Data Import
+
+`POST /api/import/courses` for batch course data ingestion. Supports JSON/Excel/CSV; auto-maps fields (teacher name → ID); dry-run preview before commit.
+
+### 8. AI Query (Optional)
+
+`POST /api/ai/query` — an LLM-powered natural-language advisor finder. Requires configuring an AI key in Settings.
+
+### 9. Data Import
+
+- **Bulk import** (`/workspace`): Excel/CSV/JSON, rule-based cleaning + validation + transactional commit
+- **AI review** (optional): local Qwen / online model to supplement and validate imported fields
+
+### 10. Data Pipeline (`run_pipeline.py`)
+
+One-command end-to-end pipeline: data quality check → keyword extraction → text clustering → NMF topic modeling → collaboration network → community detection → score computation → LTR model training (optional).
+
+```bash
+python run_pipeline.py            # full pipeline
+python run_pipeline.py --ltr      # + LTR model training
+```
+
+### 11. Data Crawler
+
+`crawler/` contains 7 crawlers (faculty directory, CS department, course community, Crossref, arXiv, OpenAlex, Google Scholar). **All are off by default** — the core system does not require network access.
+
+### 12. AI Assistant
+
+`assistant/` — RAG + LLM advisor assistant. Requires API key + local Qwen or online model.
+
+## Data Overview
+
+- `data/db/mentor.db` (~14.5 MB)
+  - `teachers`: 773 faculty (ID / name / pinyin / college / title / research directions / advisor status / H-index / citations / paper count / honors / email / homepage / personal page / discipline)
+  - `papers`: 15,083 records (title / authors JSON / year / venue / citation count)
+  - `courses`: 1,663 records (course name / code / rating / rating count / rating score / semester)
+  - `processing`: teacher_id (PK) + keywords / cluster / community / pagerank / hits_authority / hits_hub / score / teaching_score / teaching_count / teaching_imputed / score_v2 / score_coverage / score_parts / topic_primary / topic_label / topic_distribution
+
+## Project Structure
+
+```
+├── app/                        # Flask main service
+│  ├── app.py                   # Entry: creates Flask app, registers routes
+│  ├── api.py                   # Core REST API (search / detail / courses / network / scores)
+│  ├── services.py              # Data access layer (SQLite, LRU cache)
+│  ├── mining.py                # Scoring / similarity / association rules / anomaly detection
+│  ├── retrieval.py             # BM25F multi-field weighted retrieval
+│  ├── insights.py              # Collaboration network insights (PageRank / HITS / bridges)
+│  ├── ai_api.py / ai_config.py # AI settings persistence and endpoints
+│  ├── ai_client.py             # LLM client (local Qwen / OpenAI-compatible)
+│  ├── ai_search.py             # AI query → structured search
+│  ├── ai_enrich.py             # AI field supplementation
+│  ├── ai_store.py              # AI store (cache)
+│  ├── import_api.py            # Data import endpoints
+│  ├── import_engine.py         # Import engine (parse → clean → preview → commit)
+│  ├── import_store.py          # Import store
+│  ├── import_ai.py             # AI review for imports
+│  ├── config.py                # Centralized config (port / path / weights)
+│  ├── db.py                    # SQLite connection and schema
+│  ├── templates/               # 4 HTML templates (index / workspace / settings / error)
+│  └── static/
+│     ├── css/                  # 10 CSS files (app-shell / style / tabs / workspace / AI / chat / hero / features / search)
+│     └── js/                   # 17 JS files (app / tabs / workspace / insights / detail / i18n / AI / chat / palette / shortlist / progress / suggest / highlight / sort / echarts)
+├── assistant/                  # AI advisor assistant (10 modules: RAG / NLU / LLM / tools / agent / answer / store / API)
+├── crawler/                    # 7 crawlers (directory / CS / course / Crossref / arXiv / OpenAlex / Scholar)
+├── data/
+│  ├── db/mentor.db             # Core database (~14.5 MB)
+│  ├── db/backup/               # 16 incremental backups
+│  ├── exports/                 # 22 files: scores / scores_v2 / score_breakdown / keywords / clusters / communities / similar_pairs / collab_edges.csv / collab_summary / topics.json / pinyin_index.json / association_rules / data_quality / integration_report / merge_report / restore_report / 导师信息补录模版 / 缺失信息.csv
+│  ├── raw/                     # Crawler cache (crossref / arxiv / homepages, empty)
+│  ├── imports/                 # 5 import JSON files
+│  ├── mining/lexicon.json      # Domain lexicon (keyword extraction)
+│  └── ai/                      # AI data store
+├── docs/
+│  ├── architecture.md / data_dictionary.md / deployment.md / development.md / api.md
+│  ├── screenshots/             # 4 screenshots
+│  └── eval/
+│     ├── queries.json           # 10-query gold standard set
+│     ├── results.md             # Retrieval evaluation results
+│     ├── extensions_report.md   # Course extension summary report
+│     └── extensions/            # 28 files: per-extension JSON + MD + PNG
+├── processing/                 # 9 processing modules (keyword / cluster / topic / network / community / score / scoring / quality / topic_model)
+├── scripts/                    # 8 standalone analysis scripts
+├── tests/                      # 17 test files
+├── mobile/                     # Mobile page
+├── mentor-selection-design/    # Design docs
+├── environment/environment.yml # Conda environment
+├── run.bat                     # One-click launcher
+├── run_pipeline.py             # Data pipeline entry
+├── launcher.py                 # Launcher (venv → deps → start)
+├── db.py                       # Root-level DB init (for pipeline)
+├── requirements.txt            # Production dependencies (12 packages)
+├── requirements-dev.txt        # Dev dependencies (pytest / lightgbm / shap / jieba / pypinyin)
+├── pyproject.toml
+└── Makefile
+```
+
+## REST API
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/search?q=&page=` | BM25F + topic hybrid search (supports `ltr=1` / `course_only=1` / preference params) |
+| GET | `/api/teachers/<id>` | Teacher detail (profile / papers / courses / similar / related / network) |
+| GET | `/api/courses?q=&page=` | Course search |
+| GET | `/api/network/summary` | Network overview (nodes / edges / avg degree) |
+| GET | `/api/network/top?metric=&limit=` | Top-N by metric (degree / betweenness / pr / hits_authority / hits_hub / clustering) |
+| GET | `/api/network/bridges` | Bridge edges (betweenness > 2× median, weight ≥ 3) |
+| GET | `/api/scores` | Teacher scores `{id: score}` |
+| GET | `/api/scores/breakdown` | Four-dimension score breakdown (citation / H-index / papers / teaching) |
+| GET | `/api/similar` | Similar teachers (TF-IDF cosine, top 8, ≥0.6) |
+| GET | `/api/association` | Association rules (Apriori) |
+| GET | `/api/anomalies` | Anomaly detection (z-score) |
+| GET | `/api/stats` | Data statistics (teacher / paper / course / rating counts) |
+| GET | `/api/health` | Health check |
+| POST | `/api/ai/query` | AI natural-language search (requires key) |
+| POST | `/api/import/courses` | Batch course import |
+| POST | `/api/import/teachers` | Bulk teacher import (workspace) |
+| POST | `/api/ai/config` | AI config save |
+
+Full API reference: [`docs/api.md`](docs/api.md).
+
+## Course Knowledge-Point Extensions
+
+All extensions are independent scripts in `scripts/` and **do not modify the existing program**.
+
+### Extension 1: LTR Learning-to-Rank Re-ranking (Optional)
+
+LightGBM LambdaMART re-ranker for the base ranking pipeline. Off by default. See §4 above for details.
+
+### Extension 2: Association Rules Mining (Apriori)
+
+Mines "research direction A → research direction B" co-occurrence rules on teacher keyword tags.
+- Algorithm: **Apriori** (mlxtend), support ≥0.05, confidence ≥0.6, lift ≥1.5
+- Top 12 rules by lift
+- Report: [`docs/eval/extensions/ext_ltr_report.md`](docs/eval/extensions/ext_ltr_report.md)
+
+### Extension 3: Personalized PageRank (PPR)
+
+Per-teacher personal PageRank on the collaboration network.
+- Algorithm: **NetworkX Personalized PageRank** (alpha=0.85), each teacher's score reflects their influence in the global network
+- Output: `processing.pagerank` column
+- Report: [`docs/eval/extensions/ext_ltr_report.md`](docs/eval/extensions/ext_ltr_report.md) (PPR section)
+
+### Extension 4: Anomaly Detection
+
+Z-score based anomaly detection.
+- H-index anomaly: |z| > 3 on log-transformed H-index
+- Teaching coverage: teachers with high score but no course records
+- Research direction sparsity: teachers with empty or very short direction fields
+- Report: [`docs/eval/extensions/ext_anomalies.json`](docs/eval/extensions/ext_anomalies.json)
+
+### Extension 5: Network Centrality Metrics
+
+Full centrality analysis on the collaboration graph.
+- **Degree**, **Betweenness**, **Clustering coefficient** (NetworkX)
+- **Personal PageRank** (alpha=0.85), **HITS** (authority / hub)
+- **Bridge edges**: betweenness > 2× median AND weight ≥ 3
+- Top-50 by each metric, network overview (729 nodes / 2,938 edges / avg degree 8.06)
+- Report: [`docs/eval/extensions/network_centrality_report.md`](docs/eval/extensions/network_centrality_report.md) + [PNG](docs/eval/extensions/network_centrality.png)
+
+### Extension 6: Feature Importance & Ablation Study
+
+- **Feature importance**: LightGBM model feature importance (if LTR model exists), else heuristic importance from score breakdown
+- **Ablation study**: remove each score dimension one at a time, measure NDCG@10 drop
+- Report: [`docs/eval/extensions/ext_ablation_results.json`](docs/eval/extensions/ext_ablation_results.json)
+
+### Extension 7: Time-Decay & Quality Metrics
+
+- **Time-decay scoring**: papers weighted by `exp(-λ × age)` with λ=0.05 (half-life ~14 years)
+- **FWCI-like metric**: citation count / expected citations for the year (proxy for Field Weighted Citation Impact)
+- Report: [`docs/eval/extensions/ext_time_decay_scores.json`](docs/eval/extensions/ext_time_decay_scores.json) + [`ext_fwci_scores.json`](docs/eval/extensions/ext_fwci_scores.json)
+
+### Extension 8: Student Preference Profiles
+
+- **Student profiles**: define 5 prototype student types (CS research / teaching-focused / interdisciplinary / early-career / high-impact)
+- Each profile maps to preference parameters (direction keywords, H-index range, title, advisor status, teaching rating)
+- Evaluated against the 10-query gold standard set
+- Report: [`docs/eval/extensions/ext_student_profiles_results.json`](docs/eval/extensions/ext_student_profiles_results.json)
+
+### Extension 9: SHAP Explainability
+
+- **SHAP** (TreeExplainer) on the LightGBM LTR model
+- Global feature importance (mean |SHAP|)
+- Per-teacher local explanation (top 5 SHAP values)
+- Report: [`docs/eval/extensions/shap_explainability_report.md`](docs/eval/extensions/shap_explainability_report.md) + [JSON](docs/eval/extensions/shap_explainability.json) + [PNG](docs/eval/extensions/shap_explainability.png)
+
+### Extension 10: PCA Visualization
+
+- **PCA** (3-component) on the 4-dimension score breakdown + network features
+- Variance explained ratio
+- Colored by college, annotated by H-index
+- Report: [`docs/eval/extensions/pca_visualization.json`](docs/eval/extensions/pca_visualization.json) + [PNG](docs/eval/extensions/pca_visualization.png)
+
+### Data Mining Course Extensions (v2.9)
+
+5 additional data mining extensions, all in `scripts/`, **no modification to the existing program**.
+
+| Script | Method | Key Result |
+|---|---|---|
+| `knowledge_graph_search.py` | Heterogeneous graph (teacher / topic / paper / course) multi-hop BFS expansion + BM25F / topic / KG 3-way fusion | NDCG@10: 0.733 (BM25) → **0.811** (3-way) |
+| `direction_shift_detection.py` | Binary segmentation changepoint detection + TF-IDF cosine distance text drift | 363/502 teachers with changepoints; 80 significant drift |
+| `entity_resolution.py` | Name collision disambiguation + 7 data quality contradiction checks + fix SQL | 4 name collisions, 159 h_index contradictions, 49 phantom paper_count |
+| `graph_embeddings.py` | Random-walk + TF-IDF + SVD graph embedding + Z-score centrality anomaly | 20 hub / bridge / influencer teachers identified |
+| `cold_start_propagation.py` | 2-hop PageRank propagation for cold-start teachers | 41/64 cold-start teachers score-improved (max +62.1) |
+
+Reports: `docs/eval/extensions/` (corresponding JSON + MD files).
+
+## Testing
+
+```bash
+.venv\Scripts\pip install -r requirements-dev.txt
+.venv\Scripts\python -m pytest tests/ -v
+```
+
+17 test files, 121 tests, covering API, import engine, scoring, retrieval, mining, insights, AI, chat, data integrity, and contract.
+
+## License
+
+MIT
+
+---
+
+# 数据挖掘课程大作业：教师档案挖掘与个性化导师推荐
+
+一个基于 Flask + SQLite 的导师推荐系统，面向学生群体，核心围绕**结构化检索、多维评分、网络洞察**三项能力，全部在一个本地服务内完成，不依赖外部网络。
 
 ## 快速开始
 
-**Windows 一键运行**：双击项目根目录的 `run.bat` 即可。脚本会自动检查
-`.venv` 与依赖（缺失时创建环境并安装），检查数据库与端口，启动服务后打开浏览器；
-停止服务按 `Ctrl+C`。
-
-```bat
-run.bat                 默认 8765 端口并自动打开浏览器
-run.bat 8766            换一个端口（端口被占用时）
-run.bat --no-browser    只启动服务，不开浏览器
-```
-
-`run.bat` 全部使用 ASCII 与 CRLF，避免中文批处理在 cmd 里乱码；端口等待逻辑放在
-`scripts/open_browser.py`。
-
-手动启动：
-
-```powershell
-# 1. 建环境
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-
-# 2. 启动（数据库里已有处理好的结果，开箱即可用）
-.\.venv\Scripts\python.exe -m app.app
-#    浏览器打开 http://127.0.0.1:8765
-#    桌面窗口：.\\.venv\\Scripts\\python.exe launcher.py（需 pip install ".[desktop]"）
-```
-
-```powershell
-# 测试 & 静态检查
-.\.venv\Scripts\python.exe -m pytest tests -q          # 129 passed
-.\.venv\Scripts\ruff.exe check app processing scripts tests assistant
-node --check app\static\js\app.js
-node --check app\static\js\insights.js
-node --check app\static\js\i18n.js
-```
-
-或用 conda：`conda create -n dm-mentor python=3.11 -y` 后 `pip install -r requirements-dev.txt`。
-
-### 配置 AI 与联网补全
-
-启动后打开右上角「设置 → AI 模型与联网检索」，填写：
-
-| 字段 | 说明 |
-|---|---|
-| API Base URL | OpenAI 兼容地址，例如 `https://api.openai.com/v1`、`https://api.deepseek.com/v1` |
-| 模型名称 | 例如 `gpt-4o-mini`、`deepseek-chat`；需支持 `/chat/completions` |
-| 模型 API Key | 只保存到本机 `data/ai_config.json`，GET 接口不会返回 |
-| 联网搜索 | `Tavily` 或 `Serper（Google）`，用于自动查公开教师主页 |
-| 搜索 API Key | Tavily / Serper 的 Key；只用于服务端搜索请求 |
-| 每次网页结果数 | 1–10，默认 5 |
-
-保存后点「测试连接」会做一次最小模型调用；若同时启用联网，会额外返回一次搜索条数。
-也可以用环境变量临时覆盖（适合课程演示，不写入配置文件）：
-
-```powershell
-$env:MENTOR_AI_BASE = "https://api.openai.com/v1"
-$env:MENTOR_AI_MODEL = "gpt-4o-mini"
-$env:MENTOR_AI_KEY = "sk-..."
-$env:MENTOR_SEARCH_PROVIDER = "tavily"
-$env:MENTOR_SEARCH_KEY = "tvly-..."
-.\.venv\Scripts\python.exe -m app.app
-```
-
-没有 API Key 时，所有原有检索、名录、档案、洞察、收藏功能仍可正常使用；AI 查询和联网补全
-会返回明确的 `ai_not_configured` / `search_not_configured` 错误，并引导到设置页。
-
-### 移动端预览与 APK
-
-```powershell
+```bash
+# 方式一：一键启动（自动建 venv、装依赖、在 :8765 上启动）
 run.bat
-# 浏览器打开 http://127.0.0.1:8765/mobile/
+
+# 方式二：手动
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+python run_pipeline.py          # 可选：一次性数据管道（关键词 → 聚类 → 主题 → 社区 → 评分）
+.venv\Scripts\python launcher.py
 ```
 
-移动端与 APK 共用 `mobile/android/assets/www`。底部 AI 抽屉默认只用本地教师库；可在
-「设置 → AI 服务」填 OpenAI 兼容站点/模型/Key，本机端点（如
-`http://127.0.0.1:11434/v1`）可留空 Key。Key 只存本机 WebView，不写入仓库。
+打开 [http://127.0.0.1:8765](http://127.0.0.1:8765) 即可使用。`run.bat` 支持 `--no-browser` 和自定义端口。
 
-打包需要 Android SDK + JDK：
+## 功能总览
 
-```powershell
-$env:ANDROID_SDK_ROOT = "C:\Users\<你>\AppData\Local\Android\Sdk"
-$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-17..."
-powershell -ExecutionPolicy Bypass -File .\mobile\build_apk.ps1
-# 输出 mobile\dist\jiaowodao-mobile.apk（versionName 2.7）
-```
+### 1. 结构化检索（BM25F + 主题混合）
 
-APK 内页面是 HTTPS asset origin，`MIXED_CONTENT_NEVER_ALLOW` 会拦截明文 HTTP 端点；
-手机端接本机模型需 HTTPS。完整说明见
-[`docs/移动端-AI助手与打包.md`](docs/移动端-AI助手与打包.md)。
+| 项 | 说明 |
+|---|---|
+| 算法 | **BM25F** 多字段加权检索（方向 2.0、关键词 1.8、论文 1.6、课程 1.2、学院 1.0、姓名 0.9）+ **NMF 主题模型**（K=8）两路混合 |
+| 参数 | BM25 k1=1.5, b=0.75；主题融合权重 0.35 |
+| 索引 | **以教师为中心**：论文标题、课程名归入教师记录做多字段评分（不是独立索引） |
+| 索引重建 | `mentor.db` mtime/size 变化时自动重建；`search_corpus` 用 `@lru_cache`，key 为 `(path, mtime, size)` |
+| 中文处理 | 轻量分词：中文二元组（bigram）+ 英文/CJK 词元（不依赖 jieba） |
+| 同义扩展 | 内置方向同义词表（~40+ 条），如 `CV` / `计算机视觉` / `视觉` 都命中同一概念 |
+| 评估 | 10 条人工标注查询：BM25 NDCG@10 **0.733**，两路混合 **0.770** |
+| 课程检索 | 对 `courses.course_name` 做 BM25 + 教师回退，支持 `?course_only=1` |
 
-## 目录结构
+### 2. 多维评分
 
-```
-├─ run.bat                   Windows 一键启动（ASCII + CRLF，自动建环境/起服务/开浏览器）
-├─ assistant/                v2.7 对话式导师助手（独立模块，不改原 app 蓝图）
-│  ├─ api.py                 /api/chat：状态、设置、测试、历史、发送、清空
-│  ├─ agent.py               模型规划 → 工具调用 → 总结
-│  ├─ nlu.py / rag.py        意图槽位、BM25 + 合作网络扩展
-│  ├─ retrieval.py           只读 mentor.db；中文/英文/拼音姓名解析
-│  ├─ tools.py               arXiv / Crossref / Acemap 入口 / 公开高校页面
-│  ├─ answer.py              规则回答、教师卡、来源与建议问题
-│  ├─ llm.py                 OpenAI 兼容调用，复用 app/ai_config.py
-│  └─ store.py               独立 chat.db 对话历史
-├─ app/                      应用层（Flask）
-│  ├─ __init__.py            create_app：配置、日志、蓝图、错误处理、gzip、缓存头
-│  ├─ config.py              默认配置 + 环境变量覆盖
-│  ├─ db.py                  只读连接、请求级连接、WAL、索引自检、文件戳
-│  ├─ services.py            检索语料/统计/百分位/相似与合作映射/排序/主题分数/详情组装
-│  ├─ api.py                 /api 蓝图：health、meta、stats、colleges、search、teacher、mining
-│  ├─ mining.py              通用数据挖掘：词典、缩写学习、NMF、自动 K、混合分数（新增）
-│  ├─ ai_api.py              /api/ai：配置、测试、自然语言检索、补全预览/应用/任务
-│  ├─ ai_config.py           AI 配置读写、密钥掩码、环境变量覆盖
-│  ├─ ai_client.py           OpenAI 兼容 Chat Completions、Tavily/Serper、网页抓取
-│  ├─ ai_search.py           意图解析 + 本地候选检索 + 推荐理由
-│  ├─ ai_enrich.py           联网补全、字段 diff、备份写入、处理层任务
-│  ├─ ai_store.py            AI 暂存/审计表（只新增表）
-│  ├─ insights.py            /api/insights：学院分布、覆盖率、评分分布、聚类、社区、规则、主题
-│  ├─ app.py                 兼容入口（python -m app.app 或 python app/app.py）
-│  ├─ templates/index.html   首页
-│  ├─ templates/workspace.html 数据工坊
-│  ├─ templates/_settings_drawer.html 首页/工坊共享的设置抽屉
-│  ├─ templates/error.html   非 API 的 HTML 错误页（带请求编号）
-│  └─ static/                样式、脚本、ECharts
-│     ├─ css/style.css       基础样式
-│     ├─ css/app-tabs.css    一级/二级分区导航样式（新增）
-│     ├─ css/app-shell.css   共享外壳、设置抽屉、焦点样式
-│     ├─ css/workspace.css   数据工坊样式
-│     ├─ css/ai-features.css AI 查询、设置、补全弹窗样式（新增）
-│     ├─ css/chat.css       底部对话抽屉样式（v2.7 合入）
-│     ├─ js/app.js           检索、档案渲染、图表、主题排序
-│     ├─ js/app-shell.js     设置抽屉开关、焦点陷阱、主题同步
-│     ├─ js/ai-settings.js   设置页模型/搜索配置、校验与脏状态
-│     ├─ js/workspace.js     数据工坊：上传、预览、入库、处理层进度、URL 恢复
-│     ├─ js/ai-search.js     查询页自然语言检索（新增）
-│     ├─ js/ai-enrich.js     档案页联网补全预览与任务进度（新增）
-│     ├─ js/chat.js          桌面 AI 对话抽屉（v2.7 合入）
-│     ├─ js/app-tabs.js      名录 / 洞察 / 说明 切换（新增）
-│     ├─ js/insights.js      洞察页图表与列表（新增）
-│     └─ js/detail-tabs.js   档案页 概览/学术/教学/人脉 切换（新增）
-├─ crawler/                  数据层（一次性采集脚本）
-│  ├─ config.py              路径与规则配置
-│  ├─ cs_crawler.py          计算机学院抓取
-│  ├─ college_crawler.py     其余四个学院抓取
-│  ├─ faculty_crawler.py     导师筛选与身份识别
-│  ├─ course_community.py    选课社区课程评分
-│  ├─ openalex_client.py     OpenAlex 学术指标
-│  └─ scholar_client.py      Semantic Scholar 学术指标
-├─ processing/               处理层
-│  ├─ text_utils.py          领域词表/停用词/分词（关键词与聚类共用）
-│  ├─ preprocess.py          拼音索引、论文年份、合作网络
-│  ├─ keyword_extract.py     jieba + TF-IDF 关键词
-│  ├─ topic_model.py         TF-IDF + NMF 主题模型（新增）
-│  ├─ similarity_index.py    Shingling + MinHash + LSH
-│  ├─ ranking.py             PageRank + HITS
-│  ├─ community.py           Louvain 社区发现
-│  ├─ clustering.py          SVD + K-means，轮廓系数自动选 K
-│  ├─ association.py         Apriori，词典/语料动态项集
-│  ├─ score.py               原始四维综合评分 + teaching_imputed
-│  ├─ score_v2.py            改进版评分 v2
-│  └─ refresh.py             只重算处理层（AI 写库后 / 手动重跑）
-├─ scripts/
-│  ├─ integrate_sources.py          GitHub + 补录 + 当前库三源整合，写审计表与报告
-│  ├─ repair_paper_source_status.py 恢复 paper_sources 的来源/核验状态
-│  ├─ merge_authoritative_data.py  补录整合版并入项目库（自动备份、去重、年份修复）
-│  ├─ supplement_papers.py         用 OpenAlex/Crossref 补代表论文（v2.7 合入）
-│  ├─ data_quality_report.py       生成数据质量报告
-│  ├─ evaluate_retrieval.py        规则/BM25/纯主题/混合四方法离线评估 + 扩展分析
-│  │                              （--expanded 扩容、--kappa 一致性、--pooling 伪相关反馈、--ablation 消融）
-│  ├─ recommendation_extensions.py LambdaMART 学习排序 + 学生画像个性化推荐
-│  ├─ teacher_analytics.py         异常检测 / FWCI 归一化 / 时间衰减分析
-│  ├─ network_centrality.py        协作网络中心性分析（度/介数/PageRank/接近中心性 + 桥梁识别）
-│  ├─ shap_explainability.py       SHAP 模型可解释性（LambdaMART 特征贡献 + 局部解释）
-│  ├─ pca_visualization.py         PCA 降维可视化（方差解释比 + 学院/H指数分布）
-│  ├─ ingest_cs_names.py           计算机学院姓名补录
-│  └─ open_browser.py              run.bat 用：等服务健康后打开浏览器
-├─ data/
-│  ├─ db/mentor.db           SQLite 数据库
-│  ├─ db/backup/             合并前的自动备份
-│  ├─ mining/lexicon.json    领域词典（别名 + 关联规则项集，可替换）
-│  ├─ raw/                   爬取缓存（未入库，可由 run_pipeline.py 重新生成）
-│  └─ exports/               处理结果、评分明细、数据质量与合并报告
-├─ tests/                    pytest：接口契约、数据完整性、评分逻辑、文本处理
-├─ mobile/                   Android WebView 离线端
-│  ├─ android/assets/www/    离线页面、教师数据、移动 AI 助手（mobile-ai.js）
-│  ├─ android/src/           MainActivity（assets/res/raw 资源服务、返回键桥）
-│  └─ build_apk.ps1          aapt2 + javac + d8 + zipalign + apksigner 打包脚本
-├─ docs/
-│  ├─ 改进说明.md            v1.1–v1.7 改了什么、为什么
-│  ├─ 数据合并口径.md         合并规则与回滚方式
-│  ├─ API.md                 接口文档
-│  ├─ 数据工坊-导入与清洗.md 导入、清洗、质量分、并发写库、URL 恢复与截图
-│  ├─ 2026-11-26-应用服务与数据工坊加固.md 设置共享、任务恢复、HTTP 边界与验收
-│  ├─ 移动端-AI助手与打包.md 移动 AI 原理、配置、加固、APK 构建与验收
-│  ├─ GitHub-v2.7-同步与合并.md  v2.7 逐文件对比、合并取舍与本地独有功能
-│  ├─ 数据质量报告.md         自动生成的字段覆盖与异常统计
-│  ├─ 底层审查与数据挖掘改进.md 本轮 bug 修复、公开项目对照与改进清单
-│  ├─ 2026-11-26-审查复核与修复记录.md 第三方审查逐条复核、修复项与权威数字
-│  ├─ 数据挖掘-算法与泛化说明.md 公式、复杂度、泛化边界与课程知识点对应
-│  ├─ eval/extensions_report.md   7 项课程扩展分析合并报告
-│  ├─ eval/extensions/network_centrality_report.md   网络中心性分析（度/介数/PageRank/桥梁）
-│  ├─ eval/extensions/shap_explainability_report.md  SHAP 可解释性（全局+局部特征贡献）
-│  └─ eval/extensions/pca_visualization_report.md    PCA 降维可视化（方差解释比+学院分布）
-│  └─ 设计文档.md             最初的方案文档
-├─ db.py                     表结构与写入（数据层）
-├─ run_pipeline.py           数据采集入口
-├─ launcher.py               桌面壳入口
-├─ pyproject.toml            依赖分组、pytest、ruff 配置
-├─ requirements*.txt
-├─ Makefile                  install / pipeline / data / quality / serve / test / lint
-└─ .github/workflows/ci.yml  lint + pytest
-```
+评分分两层计算。
 
-## 数据与算法
+**处理层**（`run_pipeline.py`，写入 `processing` 表，**不在 Flask 请求热路径**）：
 
-数据来自学院官网公开教师主页、选课社区课程评价、Semantic Scholar / AMiner 学术指标，
-以及 `导师信息补录_258-515` 最终交付的官方补录快照。
-当前库：**773 位教师**（计算机 243、集成电路 211、自动化与感知 170、电气 111、人工智能 38）、
-**15,083 篇论文**、**1663 条课程记录**。字段覆盖与异常见 [`docs/数据质量报告.md`](docs/数据质量报告.md)。
-
-> 2026-11-26 整合后的权威口径：以改进版原库为底，GitHub 原版论文/作者/学术指标为主源，
-> 补录整合版只填空和补论文；论文 15,083 条（新增补录 2,544 条、按教师+归一化标题去重），
-> 有论文教师 721 人、`authors` 非空 2,013 条、合作边 2,938 条、PageRank/HITS 覆盖 729 人。
-> 每条新增论文的来源与核验状态见库内 `paper_sources`，整合过程见
-> [`docs/2026-11-26-数据整合与网络核验.md`](docs/2026-11-26-数据整合与网络核验.md)。
-> `docs/GitHub-v2.7-同步与合并.md`、`docs/v1.9-合并说明.md` 等是当时的历史快照，其中的
-> 13,088/13,092 等数字保留用于追溯，不再代表当前库。
-
-| 模块 | 方法 | 课程知识点 |
+| 步骤 | 方法 | 产出 |
 |---|---|---|
-| preprocess.py | 拼音索引、作者抽取、年份修复 | 数据清洗与集成 |
-| keyword_extract.py | jieba 分词 + TF-IDF（领域词表 + 停用词） | 文本特征抽取 |
-| similarity_index.py | Shingling + MinHash + LSH，Jaccard ≥ 0.25 | 相似项检索 |
-| ranking.py | PageRank + HITS（按 h 指数定向） | 链接分析 |
-| community.py | 关键词 kNN 相似图 + Louvain（模块度 0.6831，23 个研究相似社区） | 社区发现 |
-| clustering.py | SVD 降维 + K-means，轮廓系数自动选 K（当前 K=8） | 聚类 |
-| association.py | Apriori（词典/语料动态项集，min_support 0.02 / min_conf 0.3） | 关联规则 |
-| topic_model.py | TF-IDF + NMF（主题词、教师-主题分布） | 主题模型/降维 |
-| app/retrieval.py | BM25F + 外置词典/语料缩写 | 文本检索、向量空间 |
-| scripts/evaluate_retrieval.py | NDCG@10 / MAP@10 / HitRate@10 / P@5 | 检索评估 |
-| score.py | 原始四维加权：论文 0.10 + 引用 0.20 + 荣誉 0.35 + 教学 0.25；教学缺失用全库均值填充并标记 `teaching_imputed` | 综合评分 |
-| score_v2.py | 五维分位数排名 + 缺失感知加权 + 收缩先验 + 荣誉年份时效（改进评分，与原始分并列展示） | 综合评分 |
-| network_centrality.py | 度/介数/PageRank/接近中心性 + Louvain 跨社区桥梁识别 | 社会网络分析 |
-| shap_explainability.py | SHAP TreeExplainer 全局特征重要性 + 局部教师贡献分解 | 模型可解释性 |
-| pca_visualization.py | PCA 降维 + 方差解释比 + 学院/H指数 2D 分布可视化 | 数据归约/降维 |
+| 关键词提取 | TF-IDF（sklearn）+ 领域词典 | `processing.keywords`（top 20） |
+| 文本聚类 | KMeans（K=24），TF-IDF 向量 | `processing.cluster` |
+| 主题建模 | NMF（K=8），教师文本 | `data/exports/topics.json` |
+| 合作网络 | 论文合著（≥2 篇共同发表）→ `collab_edges.csv` | 729 节点 / 2,938 边 |
+| 社区检测 | 合作图上的 Louvain | `processing.community` |
+| 个性化 PageRank | NetworkX Personalized PageRank（alpha=0.85） | `processing.pagerank` |
+| HITS | 同一合作图上的 HITS | `processing.hits_authority` / `hits_hub` |
+| 教学得分 | 课程评分（0.6）+ 课程数（0.4），z-score 标准化 | `processing.teaching_score` |
+| 综合评分 | 0.2×引用 + 0.15×H指数 + 0.35×论文 + 0.1×教学 + 0.2×合作 | `processing.score`（0-100） |
 
-### 检索、主题与评估
+**API 层**（`app/mining.py`，每次请求从 `processing` 表读取，**不做重计算**）：
 
-- **BM25F**：姓名 4.0、拼音 2.5、关键词 2.0、方向 2.0、研究所/职称 1.0；`df` 按教师去重，
-  避免同一词出现在多个字段时被重复计数。
-- **NMF 主题模型**：TF-IDF 矩阵分解为教师-主题矩阵和主题-词矩阵；K 由语料规模与轮廓系数
-  自动选择，当前 **K=8、773 篇文档、词表 1,254**。主题标签示例：
-  `智能/模型/机器人`、`电力/电力系统/市场`、`芯片/器件/集成`、`安全/人工智能/数据`。
-- **主题混合排序**：`sort=topic` 只在 BM25 召回集内融合，
-  `0.6 * norm(BM25) + 0.4 * norm(主题相似度)`；没有主题结果时退化为 BM25。
-- **接口落点**：`GET /api/mining` 返回 `method/k/document_count/vocabulary/topics/lexicon`；
-  `/api/search?sort=topic` 返回 `topic`（混合分）与 `topic_similarity`（纯主题分）；
-  `/api/insights` 增加 `topics`；教师摘要/详情增加 `topic_primary`、`topic_label`、
-  `topic_distribution`。
-- **检索评估**（10 条人工标注查询）：
+- `scores_map`：读 `processing` 表 → `combine_scores` → 返回 `{teacher_id: score}`
+- `score_breakdown`：基于 `teachers` + `courses` 表计算四维分解
+- `similar_pairs`：教师文本的 **TF-IDF + 余弦相似度**（每教师 top 8，≥0.6），结果缓存在 `data/exports/similar_pairs.json`（`mentor.db` 变化时重建）
+- `association_rules`：教师关键词标签上的 **Apriori** 关联规则（support ≥0.05, confidence ≥0.6, lift ≥1.5）
+- `anomalies`：H-index z-score（|z|>3）、教学覆盖度、研究方向稀疏度
 
-| 方法 | NDCG@10 | MAP@10 | P@5 |
-|---|---:|---:|---:|
-| 规则相关度 | 0.954 | 0.925 | 0.920 |
-| BM25F | 0.768 | 0.673 | 0.680 |
-| 纯主题模型 | 0.097 | 0.050 | 0.080 |
-| BM25 + 主题（0.6/0.4） | **0.798** | **0.703** | 0.660 |
+### 3. 合作网络洞察
 
-纯主题分数只作画像诊断；单独排序会丢失词法证据，因此不作为默认排序。完整公式、复杂度与
-换数据步骤见 [`docs/数据挖掘-算法与泛化说明.md`](docs/数据挖掘-算法与泛化说明.md)。
+| 指标 | 方法 |
+|---|---|
+| 度 / 介数 / 聚集系数 | 合作图上的 NetworkX（729 节点 / 2,938 边，≥2 篇共同发表） |
+| 个性化 PageRank | NetworkX Personalized PageRank（alpha=0.85），每教师独立得分 |
+| HITS 权威 / 中心 | 同一图上的 HITS |
+| 桥接边 | 介数 > 2× 中位数 且 边权重 ≥ 3 |
+| Top-N | 每指标 Top 50，通过 `GET /api/network/*` 暴露 |
 
-### 课程公式与参数
+### 4. 导师推荐（可选重排序）
 
-- **TF-IDF**：`tfidf(t,d) = tf(t,d) * (log((1+N)/(1+df(t))) + 1)`；
-  关键词用 `min_df=2`、`max_df=0.85`，主题模型用 `max_df=0.70`。
-- **BM25F**：按字段加权 `tf_w` 计算，`df` 按教师文档去重；姓名 4.0、拼音 2.5、
-  关键词/方向 2.0、研究所/职称 1.0。
-- **NMF**：`X ≈ W H`；`W` 是教师-主题权重（行归一化），`H` 是主题-词权重；
-  K 候选 4–10，下界随 `sqrt(N)/3.5` 增长，再用轮廓系数选择。
-- **SVD + K-means**：TF-IDF 先降到最多 50 维，再在 K=4–8 上用轮廓系数
-  `s(i)=(b(i)-a(i))/max(a(i),b(i))` 选 K；当前 K=8，轮廓系数 0.0744。
-- **Apriori**：`support=|A∪B|/N`、`confidence=|A∪B|/|A|`、
-  `lift=confidence/support(B)`；项集来自词典 `areas` 或语料高频词。
-- **检索评估**：NDCG@10 关注排序位置折扣，MAP@10 关注相关项的平均精度，
-  P@5 看前 5 条命中比例；当前混合 0.798 / 0.703 / 0.660。
+LightGBM LambdaMART 重排序器，**默认关闭**。设置页「启用 LTR」或 `?ltr=1` 开启。
 
-### 泛化设计（换一批数据时）
+| 项 | 说明 |
+|---|---|
+| 模型 | LightGBM LambdaMART（ranker），用伪标签（相关度评分作为 0-4 分档）训练 |
+| 特征 | 18 维：7 档案（log 截断）+ 3 网络（pPR / HITS / 度）+ 8 检索（BM25 / 主题 / 字段命中数） |
+| 训练 | `run_pipeline.py --ltr`，产物在 `data/exports/`（`lgbm_model.txt` / `.json` / `.npz` / `lgbm_features.json`） |
+| 运行时 | `LTRCache` 启动加载（或按需）；top-60 候选重排序约 5-10 ms |
+| 回退 | 无训练模型时自动回退两路混合排序 |
 
-- **词典外置**：`data/mining/lexicon.json` 的 `aliases` 与 `areas` 可替换；
-  `MENTOR_LEXICON_PATH` 可指向新词典。
-- **缩写自学习**：`learn_acronyms()` 从当前语料的“中文（ML）”模式抽取，不写死 ML/CV/NLP。
-- **自动 K**：主题数与聚类 K 都由语料规模和轮廓系数决定；聚类前先做 TruncatedSVD 降维，
-  避免高维稀疏 TF-IDF 直接算欧氏距离。
-- **动态项集**：Apriori 优先读词典 `areas`，缺失时从当前语料 TF-IDF 高频词生成；
-  支持 `MENTOR_RULE_SUPPORT` 调整支持度。
-- **结果 JSON 化**：主题模型只保存主题词权重和教师-主题分布，不依赖 sklearn 模型对象；
-  换数据后重跑 `topic_model.py`、`clustering.py`、`association.py` 即可。
-- **边界**：字段语义仍是“教师画像”，不是任意表格零配置；新数据至少要能映射出
-  `name`、`research_directions`/`research_topics`、`keywords` 等字段。
+### 5. 课程检索
 
-数据库主要表：
+对 `courses.course_name` 做 BM25 + 教师回退。返回 `courses` / `teachers` / `suggestions`。支持 `?course_only=1`。
 
-- `teachers`：姓名、拼音、学院、职称、邮箱、研究方向、简介、荣誉、h 指数、引用量、论文数、主页等
-- `papers`：标题、年份、发表处、被引、作者
-- `courses`：课程名、课程号、评分、评分人数、学期
-- `processing`：关键词、主题、聚类、社区、PageRank、HITS、教学评分、综合评分、评分分项、覆盖度
+### 6. 学生偏好（可选）
 
-### 重新采集与重算
+学生在「我的偏好」面板可设置：
 
-```powershell
-# 采集（需要网络；选课社区需要登录态）
-$env:COURSE_COMMUNITY_EMAIL = "你的邮箱"
-$env:COURSE_COMMUNITY_PASSWORD = "你的密码"
-python run_pipeline.py            # 全量
-python run_pipeline.py --limit 50 # 小样本
+- **研究方向**：关键词匹配教师方向
+- **H 指数 / 引用范围**：滑块筛选
+- **职称**：下拉（教授 / 副教授 / 讲师）
+- **导师状态**：勾选筛选
+- **教学评分范围**：滑块筛选
 
-# 把补录结果并入项目库并重算处理层
-python scripts/merge_authoritative_data.py --source "<mentor-整合版.db>"
-python processing/preprocess.py && python processing/keyword_extract.py
-python processing/topic_model.py && python processing/similarity_index.py
-python processing/ranking.py && python processing/community.py
-python processing/clustering.py && python processing/association.py
-python processing/score.py && python processing/score_v2.py
-# 或只重算处理层（不抓取、不重建库）
-python processing/refresh.py
+所有偏好作为 API 查询参数生效，**不修改基础排序**。
 
-# 数据质量报告与检索评估
-python scripts/data_quality_report.py
-python scripts/evaluate_retrieval.py
+### 7. 课程数据导入
 
-# 课程扩展分析（独立脚本，不依赖 Flask 服务）
-python scripts/network_centrality.py     # 协作网络中心性（度/介数/PageRank/桥梁）
-python scripts/shap_explainability.py    # SHAP 模型可解释性（需先运行 --ltr 训练模型）
-python scripts/pca_visualization.py      # PCA 降维可视化
+`POST /api/import/courses` 批量导入课程数据。支持 JSON/Excel/CSV；自动字段映射（教师姓名 → ID）；dry-run 预览后确认提交。
+
+### 8. AI 查询（可选）
+
+`POST /api/ai/query` — LLM 驱动的自然语言导师查询。需在设置中配置 AI key。
+
+### 9. 数据导入
+
+- **批量导入**（`/workspace`）：Excel/CSV/JSON，规则清洗 + 校验 + 事务提交
+- **AI 复核**（可选）：本地 Qwen / 在线模型补全与校验导入字段
+
+### 10. 数据管道（`run_pipeline.py`）
+
+一条命令跑完整管道：数据质量检查 → 关键词提取 → 文本聚类 → NMF 主题建模 → 合作网络 → 社区检测 → 评分计算 → LTR 模型训练（可选）。
+
+```bash
+python run_pipeline.py            # 完整管道
+python run_pipeline.py --ltr      # + LTR 模型训练
 ```
 
-## 配置
+### 11. 数据爬虫
 
-| 环境变量 | 默认 | 说明 |
+`crawler/` 包含 7 个爬虫（院系目录、计算机学院、课程社区、Crossref、arXiv、OpenAlex、Google Scholar）。**全部默认关闭** — 核心系统不需要网络。
+
+### 12. AI 助手
+
+`assistant/` — RAG + LLM 导师助手。需配置 API key + 本地 Qwen 或在线模型。
+
+## 数据总览
+
+- `data/db/mentor.db`（~14.5 MB）
+  - `teachers`：773 位教师（ID / 姓名 / 拼音 / 学院 / 职称 / 研究方向 / 导师状态 / H指数 / 引用数 / 论文数 / 荣誉 / 邮箱 / 主页 / 个人主页 / 学科）
+  - `papers`：15,083 条（标题 / 作者 JSON / 年份 / 发表处 / 引用数）
+  - `courses`：1,663 条（课程名 / 课程代码 / 评分 / 评分人数 / 评分分数 / 学期）
+  - `processing`：teacher_id（PK）+ keywords / cluster / community / pagerank / hits_authority / hits_hub / score / teaching_score / teaching_count / teaching_imputed / score_v2 / score_coverage / score_parts / topic_primary / topic_label / topic_distribution
+
+## 项目结构
+
+```
+├── app/                        # Flask 主服务
+│  ├── app.py                   # 入口：创建 Flask 应用、注册路由
+│  ├── api.py                   # 核心 REST API（搜索 / 详情 / 课程 / 网络 / 评分）
+│  ├── services.py              # 数据访问层（SQLite、LRU 缓存）
+│  ├── mining.py                # 评分 / 相似度 / 关联规则 / 异常检测
+│  ├── retrieval.py             # BM25F 多字段加权检索
+│  ├── insights.py              # 合作网络洞察（PageRank / HITS / 桥接）
+│  ├── ai_api.py / ai_config.py # AI 设置持久化与接口
+│  ├── ai_client.py             # LLM 客户端（本地 Qwen / OpenAI 兼容）
+│  ├── ai_search.py             # AI 查询 → 结构化搜索
+│  ├── ai_enrich.py             # AI 字段补全
+│  ├── ai_store.py              # AI 存储（缓存）
+│  ├── import_api.py            # 数据导入接口
+│  ├── import_engine.py         # 导入引擎（解析 → 清洗 → 预览 → 提交）
+│  ├── import_store.py          # 导入存储
+│  ├── import_ai.py             # AI 复核
+│  ├── config.py                # 集中配置（端口 / 路径 / 权重）
+│  ├── db.py                    # SQLite 连接与 schema
+│  ├── templates/               # 4 个 HTML 模板（index / workspace / settings / error）
+│  └── static/
+│     ├── css/                  # 10 个 CSS 文件（app-shell / style / tabs / workspace / AI / chat / hero / features / search）
+│     └── js/                   # 17 个 JS 文件（app / tabs / workspace / insights / detail / i18n / AI / chat / palette / shortlist / progress / suggest / highlight / sort / echarts）
+├── assistant/                  # AI 导师助手（10 个模块：RAG / NLU / LLM / tools / agent / answer / store / API）
+├── crawler/                    # 7 个爬虫（目录 / 计算机 / 课程 / Crossref / arXiv / OpenAlex / Scholar）
+├── data/
+│  ├── db/mentor.db             # 核心数据库（~14.5 MB）
+│  ├── db/backup/               # 16 个增量备份
+│  ├── exports/                 # 22 个文件：scores / scores_v2 / score_breakdown / keywords / clusters / communities / similar_pairs / collab_edges.csv / collab_summary / topics.json / pinyin_index.json / association_rules / data_quality / integration_report / merge_report / restore_report / 导师信息补录模版 / 缺失信息.csv
+│  ├── raw/                     # 爬虫缓存（crossref / arxiv / homepages，空目录）
+│  ├── imports/                 # 5 个导入 JSON
+│  ├── mining/lexicon.json      # 领域词典（关键词提取用）
+│  └── ai/                      # AI 数据存储
+├── docs/
+│  ├── architecture.md / data_dictionary.md / deployment.md / development.md / api.md
+│  ├── screenshots/             # 4 张截图
+│  └── eval/
+│     ├── queries.json           # 10 条标注查询
+│     ├── results.md             # 检索评估结果
+│     ├── extensions_report.md   # 课程扩展汇总报告
+│     └── extensions/            # 28 个文件：各扩展的 JSON + MD + PNG
+├── processing/                 # 9 个处理模块（keyword / cluster / topic / network / community / score / scoring / quality / topic_model）
+├── scripts/                    # 8 个独立分析脚本
+├── tests/                      # 17 个测试文件
+├── mobile/                     # 移动端页面
+├── mentor-selection-design/    # 设计文档
+├── environment/environment.yml # Conda 环境
+├── run.bat                     # 一键启动脚本
+├── run_pipeline.py             # 数据管道入口
+├── launcher.py                 # 启动器（venv → 装依赖 → 启动）
+├── db.py                       # 根级 DB 初始化（管道用）
+├── requirements.txt            # 生产依赖（12 个包）
+├── requirements-dev.txt        # 开发依赖（pytest / lightgbm / shap / jieba / pypinyin）
+├── pyproject.toml
+└── Makefile
+```
+
+## REST API
+
+| 方法 | 路径 | 说明 |
 |---|---|---|
-| `MENTOR_DB_PATH` | `data/db/mentor.db` | 数据库路径 |
-| `MENTOR_HOST` | `127.0.0.1` | 监听地址 |
-| `MENTOR_PORT` | `8765` | 监听端口 |
-| `MENTOR_LOG_LEVEL` | `INFO` | 日志级别 |
-| `MENTOR_IMPORT_DIR` | `data/imports` | 导入预览行文件目录 |
-| `MENTOR_IMPORT_BACKUP_DIR` | `data/backup` | 导入前数据库备份目录 |
-| `MENTOR_COLLAB_CSV` | `data/exports/collab_edges.csv` | 合作边文件 |
-| `MENTOR_SIMILAR_JSON` | `data/exports/similar_pairs.json` | 相似教师文件 |
-| `MENTOR_MAX_UPLOAD_BYTES` | `26214400` | 上传大小上限（25 MB） |
-| `MENTOR_PIPELINE_TIMEOUT` | `300` | 处理层单步超时（秒） |
-| `MENTOR_STATIC_MAX_AGE` | `0` | 静态资源缓存秒数；0 表示 ETag 重新校验 |
-| `MENTOR_GZIP_MIN_BYTES` | `800` | gzip 最小字节数 |
-| `MENTOR_APP_VERSION` | `2.7.0` | 健康检查/接口展示版本 |
-| `MENTOR_AI_CONFIG` | `data/ai_config.json` | AI 配置文件路径（密钥文件，已加入 .gitignore） |
-| `MENTOR_AI_BASE` | 空 | 覆盖 API Base URL |
-| `MENTOR_AI_MODEL` | 空 | 覆盖模型名称 |
-| `MENTOR_AI_KEY` | 空 | 覆盖模型 API Key（设置后自动启用 AI） |
-| `MENTOR_SEARCH_PROVIDER` | 空 | 覆盖联网搜索提供方 |
-| `MENTOR_SEARCH_KEY` | 空 | 覆盖搜索 API Key |
-| `MENTOR_LEXICON_PATH` | `data/mining/lexicon.json` | 外置领域词典；换学科/学校时替换 |
-| `MENTOR_TOPICS_JSON` | `data/exports/topics.json` | 主题模型 JSON 路径 |
-| `MENTOR_TOPIC_K` | 自动 | 固定主题数（调试/课程演示） |
-| `MENTOR_CLUSTER_MAX` | `8` | 自动聚类 K 上限 |
-| `MENTOR_RULE_SUPPORT` | `0.02` | Apriori 最小支持度 |
+| GET | `/api/search?q=&page=` | BM25F + 主题混合搜索（支持 `ltr=1` / `course_only=1` / 偏好参数） |
+| GET | `/api/teachers/<id>` | 教师详情（档案 / 论文 / 课程 / 相似 / 相关 / 网络） |
+| GET | `/api/courses?q=&page=` | 课程搜索 |
+| GET | `/api/network/summary` | 网络总览（节点 / 边 / 平均度） |
+| GET | `/api/network/top?metric=&limit=` | 按指标 Top-N（degree / betweenness / pr / hits_authority / hits_hub / clustering） |
+| GET | `/api/network/bridges` | 桥接边（介数 > 2× 中位数，权重 ≥ 3） |
+| GET | `/api/scores` | 教师评分 `{id: score}` |
+| GET | `/api/scores/breakdown` | 四维评分分解（引用 / H指数 / 论文 / 教学） |
+| GET | `/api/similar` | 相似教师（TF-IDF 余弦，top 8，≥0.6） |
+| GET | `/api/association` | 关联规则（Apriori） |
+| GET | `/api/anomalies` | 异常检测（z-score） |
+| GET | `/api/stats` | 数据统计（教师 / 论文 / 课程 / 评分数量） |
+| GET | `/api/health` | 健康检查 |
+| POST | `/api/ai/query` | AI 自然语言查询（需 key） |
+| POST | `/api/import/courses` | 批量课程导入 |
+| POST | `/api/import/teachers` | 批量教师导入（workspace） |
+| POST | `/api/ai/config` | AI 设置保存 |
 
-## 已知问题
+完整 API 参考：[`docs/api.md`](docs/api.md)。
 
-- 合作网络（PageRank/HITS）覆盖 729 人：以原版 arXiv/Crossref 合作边为基线，合并本次可从
-  `papers.authors` 对齐的边；其余教师仍因作者缩写/同名无法可靠对齐，合作边不代表完整合作关系
-- 引用量覆盖 722 人、论文数 752 人，其余为 NULL（未知），不参与综合评分；详情页会标注数据完整度
-- 论文年份仍有 2876 篇缺失；h 指数大于论文总数 159 人（跨来源口径差异）
-- 补录新增的 2,544 篇论文多数没有结构化作者，因此不会新增合作边；只影响论文检索与主题语料
-- 教学评分只统计选课社区有点评的课程（498 人）
-- 关联规则受研究方向文本长度与项集口径影响，当前 5 条；换学科时替换
-  `data/mining/lexicon.json` 的 `areas`，不要用旧词表解释新数据
-- **纯主题模型不适合单独排序**：当前纯主题 NDCG@10 仅 0.097；应用中的 `sort=topic`
-  是 BM25 召回集内的混合排序（0.798），不是纯主题排序
-- **评估集仍小**：10 条人工标注查询只能做课程级对比，尚未扩到 50 条、0/1/2 分级与显著性检验
-- **自动 K 是启发式**：主题数用“语料规模下界 + 轮廓系数”选，当前 K=8；换数据后应检查主题词是否可解释
-- **泛化尚未在第二套真实异构数据上验收**：外置词典、缩写学习、自动 K 与动态项集已有合成数据测试，
-  但换学校/学院仍需重跑处理层并核对字段语义
-- **AI 功能需要自备 API Key**：v1.7 不内置任何模型或搜索 Key；未配置时查询页会引导到设置，
-  联网补全不可用，但原有检索/名录/档案/洞察不受影响
-- **模型抽取可能出错**：联网补全只给出“建议值 + 来源 + 置信度”，默认不覆盖已有字段；
-  应用前请逐字段核对，误写可用 `data/db/backup/mentor_before_ai_*.db` 回滚
-- **联网结果有时效与口径差异**：网页可能过期、学院页面结构变化或搜索服务限流；
-  失败时任务会标记 `failed`，不会静默写入
-- **处理层刷新是重算而非增量**：应用补全后会重跑 9 个步骤（含主题模型），教师多时可能需要几十秒；
-  刷新前已自动备份数据库
-- **模型/搜索调用会产生费用**：请使用自己的 Key，并在设置里控制每次网页结果数（1–10）
+## 课程知识点扩展
 
-## 说明
+所有扩展均为 `scripts/` 下的独立脚本，**不修改原程序**。
 
-项目数据来自公开网页，只用于课程学习；爬取时请控制请求频率。排序结果仅作检索辅助，
-不构成选导师建议。
+### 扩展 1：LTR 学习排序重排（可选）
+
+LightGBM LambdaMART 重排序器，作为基础排序管线的可选增强。默认关闭。详见上方 §4。
+
+### 扩展 2：关联规则挖掘（Apriori）
+
+在教师关键词标签上挖掘「方向 A → 方向 B」共现规则。
+- 算法：**Apriori**（mlxtend），support ≥0.05，confidence ≥0.6，lift ≥1.5
+- Top 12 条规则（按 lift）
+- 报告：[`docs/eval/extensions/ext_ltr_report.md`](docs/eval/extensions/ext_ltr_report.md)
+
+### 扩展 3：个性化 PageRank（PPR）
+
+在合作网络上计算每教师的个性化 PageRank。
+- 算法：**NetworkX Personalized PageRank**（alpha=0.85），每教师得分反映其在全局网络中的影响力
+- 输出：`processing.pagerank` 列
+- 报告：[`docs/eval/extensions/ext_ltr_report.md`](docs/eval/extensions/ext_ltr_report.md)（PPR 章节）
+
+### 扩展 4：异常检测
+
+基于 z-score 的异常检测。
+- H-index 异常：log 变换后 |z| > 3
+- 教学覆盖度：高评分但无课程记录的教师
+- 研究方向稀疏度：方向字段为空或极短的教师
+- 报告：[`docs/eval/extensions/ext_anomalies.json`](docs/eval/extensions/ext_anomalies.json)
+
+### 扩展 5：网络中心性指标
+
+合作图上的完整中心性分析。
+- **度中心性**、**介数中心性**、**聚集系数**（NetworkX）
+- **个性化 PageRank**（alpha=0.85）、**HITS**（authority / hub）
+- **桥接边**：介数 > 2× 中位数 且 边权重 ≥ 3
+- 每指标 Top-50，网络总览（729 节点 / 2,938 边 / 平均度 8.06）
+- 报告：[`docs/eval/extensions/network_centrality_report.md`](docs/eval/extensions/network_centrality_report.md) + [图](docs/eval/extensions/network_centrality.png)
+
+### 扩展 6：特征重要性 & 消融实验
+
+- **特征重要性**：LightGBM 模型特征重要性（如有 LTR 模型），否则用评分分解的启发式重要性
+- **消融实验**：逐一移除评分维度，测量 NDCG@10 下降幅度
+- 报告：[`docs/eval/extensions/ext_ablation_results.json`](docs/eval/extensions/ext_ablation_results.json)
+
+### 扩展 7：时间衰减 & 质量指标
+
+- **时间衰减评分**：论文按 `exp(-λ × age)` 加权，λ=0.05（半衰期 ~14 年）
+- **FWCI 类指标**：引用数 / 当年预期引用数（Field Weighted Citation Impact 近似）
+- 报告：[`docs/eval/extensions/ext_time_decay_scores.json`](docs/eval/extensions/ext_time_decay_scores.json) + [`ext_fwci_scores.json`](docs/eval/extensions/ext_fwci_scores.json)
+
+### 扩展 8：学生偏好画像
+
+- **学生画像**：定义 5 种原型学生类型（CS 研究 / 教学导向 / 跨学科 / 早期职业 / 高影响力）
+- 每种画像映射偏好参数（方向关键词、H 指数范围、职称、导师状态、教学评分）
+- 在 10 条标注查询上评估
+- 报告：[`docs/eval/extensions/ext_student_profiles_results.json`](docs/eval/extensions/ext_student_profiles_results.json)
+
+### 扩展 9：SHAP 可解释性
+
+- **SHAP**（TreeExplainer）在 LightGBM LTR 模型上
+- 全局特征重要性（mean |SHAP|）
+- 每教师本地解释（top 5 SHAP 值）
+- 报告：[`docs/eval/extensions/shap_explainability_report.md`](docs/eval/extensions/shap_explainability_report.md) + [JSON](docs/eval/extensions/shap_explainability.json) + [图](docs/eval/extensions/shap_explainability.png)
+
+### 扩展 10：PCA 可视化
+
+- **PCA**（3 维）在四维评分分解 + 网络特征上
+- 方差解释比
+- 按学院着色，按 H 指数标注
+- 报告：[`docs/eval/extensions/pca_visualization.json`](docs/eval/extensions/pca_visualization.json) + [图](docs/eval/extensions/pca_visualization.png)
+
+### 数据挖掘课程扩展（v2.9）
+
+5 项数据挖掘课程改进，全部在 `scripts/` 下，**不影响原程序**。
+
+| 脚本 | 方法 | 关键结果 |
+|---|---|---|
+| `knowledge_graph_search.py` | 异构图（教师/主题/论文/课程）多跳 BFS 扩展 + BM25F/主题/KG 三路融合 | NDCG@10：0.733（BM25）→ **0.811**（3 路混合） |
+| `direction_shift_detection.py` | 二分分割变点检测 + TF-IDF 余弦距离文本漂移 | 363/502 教师检测到产出变点；显著漂移 80 人 |
+| `entity_resolution.py` | 重名教师消歧 + 7 类数据质量矛盾检测 + 修复 SQL | 4 组重名、159 人 h_index 矛盾、49 人 paper_count 虚高 |
+| `graph_embeddings.py` | 随机游走 + TF-IDF + SVD 图嵌入 + Z-score 中心性异常 | 20 位枢纽/桥梁/影响力型教师 |
+| `cold_start_propagation.py` | 冷启动教师合作者 2 步 PageRank 传播 | 64 位冷启动教师中 41 位评分提升（最大 +62.1） |
+
+报告见 `docs/eval/extensions/` 下对应文件。
+
+## 测试
+
+```bash
+.venv\Scripts\pip install -r requirements-dev.txt
+.venv\Scripts\python -m pytest tests/ -v
+```
+
+17 个测试文件，121 个测试，覆盖 API、导入引擎、评分、检索、挖掘、洞察、AI、聊天、数据完整性与契约。
+
+## 许可
+
+MIT

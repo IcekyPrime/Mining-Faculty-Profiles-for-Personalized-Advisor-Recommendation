@@ -211,7 +211,7 @@ def test_workspace_page_available(client):
     assert 'id="settings-btn"' in html
     assert 'id="ai-api-base"' in html
     assert "/static/css/ai-features.css" in html
-    assert "论文 0.10 / 引用 0.20 / 荣誉 0.35 / 教学 0.25" in html
+    assert "评分说明" in html
     assert "/static/js/app-shell.js" in html
 
 
