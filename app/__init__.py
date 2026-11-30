@@ -22,6 +22,7 @@ from .api import ApiError
 from .api import bp as api_bp
 from .config import default_config
 from .db import close_db, db_stamp, init_db
+from .extensions_api import bp as extensions_bp
 from .import_api import bp as import_api_bp
 from .import_store import ensure_schema as ensure_import_schema
 from .insights import bp as insights_bp
@@ -87,6 +88,7 @@ def create_app(overrides=None):
     app.register_blueprint(ai_api_bp)
     app.register_blueprint(insights_bp)
     app.register_blueprint(import_api_bp)
+    app.register_blueprint(extensions_bp)
     app.teardown_appcontext(close_db)
 
     # v2.7 的对话助手作为独立模块挂载，和 /api/ai（单次查询+联网补全）、

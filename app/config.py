@@ -76,4 +76,8 @@ def default_config():
         "STATIC_MAX_AGE": _env_int("MENTOR_STATIC_MAX_AGE", 0, 0),
         "JSON_SORT_KEYS": False,
         "GZIP_MIN_BYTES": _env_int("MENTOR_GZIP_MIN_BYTES", 800, 0),
+        "EXTENSIONS_DIR": _env_path(
+            "MENTOR_EXTENSIONS_DIR",
+            os.path.join(BASE, "docs", "eval", "extensions"),
+        ),
     }

@@ -441,3 +441,68 @@
   .ws-lang { display: none; }
   .topnav a { padding: 6px 8px; font-size: 12px; }
 }
+
+/* ── 页签系统 ────────────────────────────────────────────────────────── */
+.ws-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.ws-tab {
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+.ws-tab:hover { color: var(--ink-2); }
+.ws-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.ws-tab-panel.hidden { display: none; }
+
+/* ── 扩展模块卡片网格 ────────────────────────────────────────────────── */
+.ws-ext-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+.ws-ext-card {
+  padding: 18px;
+  margin-bottom: 0;
+}
+.ws-ext-card .ws-card-head { margin-bottom: 12px; }
+.ws-ext-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.ws-ext-time { font-size: 10px; color: var(--ink-3); }
+.ws-ext-card.ws-ext-running { border-color: var(--accent); }
+.ws-ext-card.ws-ext-error { border-color: var(--danger); }
+
+/* 展开的详情面板 */
+.ws-ext-detail-panel {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.ws-ext-detail-panel .ws-metrics { margin-bottom: 12px; }
+.ws-ext-detail-panel .ws-quality-grid { margin-bottom: 0; }
+.ws-ext-detail-panel .ws-table { min-width: 0; }
+.ws-ext-detail-panel .ws-table-wrap { max-height: 400px; overflow-y: auto; }
+.ws-ext-detail-panel .ws-table th { font-size: 10px; }
+.ws-ext-detail-panel .ws-table td { font-size: 11px; }
+
+@media (max-width: 720px) {
+  .ws-ext-grid { grid-template-columns: 1fr; }
+  .ws-ext-actions { flex-direction: row; align-items: center; }
+}

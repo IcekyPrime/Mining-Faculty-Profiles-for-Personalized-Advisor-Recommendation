@@ -13,6 +13,10 @@ const W = {
   query: "",
   status: null,
   pollTimer: null,
+  extItems: [],
+  extData: {},
+  extExpanded: {},
+  extRunTimers: {},
 };
 
 function t(key, vars) {
@@ -632,11 +636,406 @@ function bind() {
   });
 }
 
+/* ── 数据挖掘扩展页签 ────────────────────────────────────────────────── */
+
+function initTabs() {
+  const tabs = document.querySelectorAll(".ws-tab");
+  tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      tabs.forEach(t => { t.classList.remove("active"); t.setAttribute("aria-selected", "false"); });
+      tab.classList.add("active");
+      tab.setAttribute("aria-selected", "true");
+      const name = tab.dataset.tab;
+      document.querySelectorAll(".ws-tab-panel").forEach(p => p.classList.add("hidden"));
+      const panel = document.getElementById("panel-" + name);
+      if (panel) panel.classList.remove("hidden");
+      if (name === "extensions" && !W.extItems.length) {
+        loadExtensions();
+      }
+    });
+  });
+}
+
+async function loadExtensions() {
+  try {
+    const data = await api("/api/extensions");
+    W.extItems = data.items || [];
+    renderExtCards();
+  } catch (err) {
+    el("extensions-grid").innerHTML = `<p class="ws-inline-status error">加载失败：${esc(err.message)}</p>`;
+  }
+}
+
+function renderExtCards() {
+  const grid = el("extensions-grid");
+  if (!W.extItems.length) {
+    grid.innerHTML = `<p class="ws-muted">暂无扩展模块。</p>`;
+    return;
+  }
+  grid.innerHTML = W.extItems.map(item => {
+    const isExpanded = W.extExpanded[item.id];
+    const isRunning = item.run_status === "running";
+    const isError = item.run_status === "error";
+    const cls = isRunning ? "ws-ext-running" : isError ? "ws-ext-error" : "";
+    const metricsHtml = (item.metrics || []).map(m => metricHtml(m[0], m[1], m[2], m[3])).join("");
+    let statusBadge = "";
+    if (isRunning) {
+      statusBadge = `<span class="ws-report-status applying">运行中…</span>`;
+    } else if (isError) {
+      statusBadge = `<span class="ws-report-status error" title="${esc(item.run_error || "")}">运行失败</span>`;
+    } else if (item.has_data) {
+      statusBadge = `<span class="ws-report-status applied">就绪</span>`;
+    }
+    return `<div class="ws-card ws-ext-card ${cls}" id="ext-card-${esc(item.id)}">` +
+      `<div class="ws-card-head">` +
+        `<div>` +
+          `<h2>${esc(item.name_zh)}</h2>` +
+          `<p>${esc(item.description)}</p>` +
+        `</div>` +
+        `<div class="ws-ext-actions">` +
+          statusBadge +
+          (item.last_modified ? `<span class="ws-ext-time">${esc(item.last_modified)}</span>` : "") +
+          `<button class="btn btn-ghost" data-run="${esc(item.id)}" type="button" ${isRunning ? "disabled" : ""}>` +
+            `${isRunning ? "运行中…" : "重新运行"}` +
+          `</button>` +
+        `</div>` +
+      `</div>` +
+      (metricsHtml ? `<div class="ws-metrics">${metricsHtml}</div>` : "") +
+      `<button class="btn btn-ghost ws-ext-detail-toggle" data-detail="${esc(item.id)}" type="button">` +
+        `${isExpanded ? "收起详情 ▲" : "查看详情 ▼"}` +
+      `</button>` +
+      (isExpanded ? `<div class="ws-ext-detail-panel" id="ext-detail-${esc(item.id)}">${renderExtDetail(item.id)}</div>` : "") +
+    `</div>`;
+  }).join("");
+
+  grid.querySelectorAll("[data-run]").forEach(btn => {
+    btn.addEventListener("click", () => runExtension(btn.dataset.run));
+  });
+  grid.querySelectorAll("[data-detail]").forEach(btn => {
+    btn.addEventListener("click", () => toggleExtDetail(btn.dataset.detail));
+  });
+}
+
+function renderExtDetail(moduleId) {
+  const data = W.extData[moduleId];
+  if (!data) return `<p class="ws-muted">加载数据中…</p>`;
+  if (!data || Object.keys(data).length === 0) return `<p class="ws-muted">无数据。</p>`;
+  switch (moduleId) {
+    case "entity_resolution": return renderExtEntityResolution(data);
+    case "graph_embeddings": return renderExtGraphEmbeddings(data);
+    case "direction_shift": return renderExtDirectionShift(data);
+    case "cold_start": return renderExtColdStart(data);
+    case "network_centrality": return renderExtNetworkCentrality(data);
+    case "shap": return renderExtShap(data);
+    case "pca": return renderExtPca(data);
+    case "anomaly_detection": return renderExtAnomaly(data);
+    case "kg_search": return renderExtKgSearch(data);
+    default: return renderExtGeneric(data);
+  }
+}
+
+function renderExtEntityResolution(data) {
+  let html = "";
+  const collisions = data.name_collisions || [];
+  if (collisions.length) {
+    html += `<div class="ws-quality-panel" style="margin-bottom:12px"><h3>重名教师（${collisions.length} 组）</h3><ul class="ws-issue-list">` +
+      collisions.slice(0, 10).map(c => `<li><span>${esc(c.name || "")}</span><b>${c.teachers || c.count || ""}</b></li>`).join("") +
+      `</ul></div>`;
+  }
+  const q = data.quality_issues || {};
+  const issues = Object.entries(q);
+  if (issues.length) {
+    html += `<div class="ws-quality-panel" style="margin-bottom:12px"><h3>数据质量问题</h3><ul class="ws-issue-list">` +
+      issues.map(([key, v]) => {
+        const count = typeof v === "object" && v !== null ? v.count : v;
+        return `<li><span>${esc(key)}</span><b>${count}</b></li>`;
+      }).join("") + `</ul></div>`;
+  }
+  const plan = data.repair_plan;
+  if (plan && (Array.isArray(plan) ? plan.length : Object.keys(plan).length)) {
+    html += `<div class="ws-quality-panel"><h3>修复建议</h3><pre style="white-space:pre-wrap;font-size:11px;color:var(--ink-2);margin:0">${esc(JSON.stringify(plan, null, 2))}</pre></div>`;
+  }
+  return html || `<p class="ws-muted">无详细数据。</p>`;
+}
+
+function renderExtGraphEmbeddings(data) {
+  const emb = data.embedding || {};
+  const anom = data.anomalies || {};
+  let html = `<div class="ws-kv"><div class="k">嵌入方法</div><div class="v">${esc(emb.method || "—")}</div>` +
+    `<div class="k">维度</div><div class="v">${emb.dim || "—"}</div>` +
+    `<div class="k">节点数</div><div class="v">${emb.n_nodes || "—"}</div></div>`;
+  const types = { hub: "枢纽节点", bridge: "桥梁节点", influencer: "高影响力", isolated: "孤立节点" };
+  html += `<div class="ws-quality-grid" style="margin-top:12px">`;
+  for (const [key, label] of Object.entries(types)) {
+    const items = anom[key] || [];
+    html += `<div class="ws-quality-panel"><h3>${label}（${items.length}）</h3><ul class="ws-issue-list">` +
+      items.slice(0, 8).map(item => `<li><span>${esc(typeof item === "object" ? (item.name || item.teacher || JSON.stringify(item)) : String(item))}</span>` +
+      (typeof item === "object" ? `<b>${item.score || item.value || ""}</b>` : "") + `</li>`).join("") +
+      `</ul></div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function renderExtDirectionShift(data) {
+  const cp = data.changepoints || {};
+  const top = cp.top_shift || [];
+  let html = `<div class="ws-kv"><div class="k">符合条件教师</div><div class="v">${cp.total_eligible || 0}</div>` +
+    `<div class="k">有变点</div><div class="v">${cp.with_changepoint || 0}</div></div>`;
+  if (top.length) {
+    html += `<div class="ws-table-wrap" style="margin-top:12px"><table class="ws-table" style="min-width:0">` +
+      `<thead><tr><th>教师</th><th>学院</th><th>变点位置</th><th>漂移分</th></tr></thead><tbody>` +
+      top.slice(0, 20).map(t => `<tr>` +
+        `<td>${esc(t.name || t.teacher_name || t.teacher_id || "")}</td>` +
+        `<td>${esc(t.college || "")}</td>` +
+        `<td>${t.changepoint || t.year || t.position || ""}</td>` +
+        `<td>${t.distance || t.score || t.shift_score || ""}</td>` +
+      `</tr>`).join("") +
+      `</tbody></table></div>`;
+  }
+  return html;
+}
+
+function renderExtColdStart(data) {
+  const params = data.params || {};
+  const teachers = data.cold_start_teachers || [];
+  let html = `<div class="ws-kv"><div class="k">冷启动教师（论文&lt;3篇）</div><div class="v">${params.n_cold_start || 0}</div>` +
+    `<div class="k">有合作者</div><div class="v">${params.n_with_collab || 0}</div></div>`;
+  if (teachers.length) {
+    html += `<div class="ws-table-wrap" style="margin-top:12px"><table class="ws-table" style="min-width:0">` +
+      `<thead><tr><th>教师</th><th>学院</th><th>原始分</th><th>传播分</th><th>提升</th></tr></thead><tbody>` +
+      teachers.slice(0, 20).map(t => `<tr>` +
+        `<td>${esc(t.name || "")}</td>` +
+        `<td>${esc(t.college || "")}</td>` +
+        `<td>${(t.original_score || 0).toFixed(2)}</td>` +
+        `<td>${(t.propagated_score || 0).toFixed(2)}</td>` +
+        `<td style="color:var(--accent)">+${(t.delta || 0).toFixed(2)}</td>` +
+      `</tr>`).join("") +
+      `</tbody></table></div>`;
+  }
+  return html;
+}
+
+function renderExtNetworkCentrality(data) {
+  const g = data.graph || {};
+  let html = `<div class="ws-kv"><div class="k">节点</div><div class="v">${g.nodes || 0}</div>` +
+    `<div class="k">边</div><div class="v">${g.edges || 0}</div>` +
+    `<div class="k">密度</div><div class="v">${(g.density || 0).toFixed(4)}</div>` +
+    `<div class="k">连通分量</div><div class="v">${g.connected_components || 0}</div></div>`;
+  const metrics = [
+    ["top15_degree", "度中心性"],
+    ["top15_betweenness", "介数中心性"],
+    ["top15_pagerank", "PageRank"],
+    ["top15_closeness", "接近中心性"],
+  ];
+  html += `<div class="ws-quality-grid" style="margin-top:12px">`;
+  for (const [key, label] of metrics) {
+    const items = data[key] || [];
+    html += `<div class="ws-quality-panel"><h3>${label} Top ${items.length}</h3><ul class="ws-issue-list">` +
+      items.slice(0, 15).map(item => {
+        const name = typeof item === "object" ? (item.name || item.teacher_name || item.id || JSON.stringify(item)) : String(item);
+        const score = typeof item === "object" ? (item.score || item.value || item.pagerank || "") : "";
+        return `<li><span>${esc(name)}</span><b>${score}</b></li>`;
+      }).join("") + `</ul></div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function renderExtShap(data) {
+  const fi = data.feature_importance || [];
+  const local = data.local_explanations || [];
+  let html = "";
+  if (fi.length) {
+    const maxVal = Math.max(...fi.map(f => f.mean_abs_shap || 0), 0.001);
+    html += `<div class="ws-quality-panel" style="margin-bottom:12px"><h3>特征重要性（Mean |SHAP|）</h3><div class="ws-bars">` +
+      fi.slice(0, 10).map(f =>
+        `<div class="ws-bar-row"><label title="${esc(f.feature)}">${esc(f.feature)}</label>` +
+        `<div class="ws-bar-track"><i class="ws-bar-fill" style="width:${Math.round((f.mean_abs_shap || 0) / maxVal * 100)}%"></i></div>` +
+        `<b>${(f.mean_abs_shap || 0).toFixed(3)}</b></div>`
+      ).join("") + `</div></div>`;
+  }
+  if (local.length) {
+    html += `<div class="ws-table-wrap"><table class="ws-table" style="min-width:0">` +
+      `<thead><tr><th>查询</th><th>教师</th><th>Top 贡献特征</th></tr></thead><tbody>` +
+      local.slice(0, 10).map(item => {
+        const contribs = (item.contributions || []).slice(0, 3).map(c => `${c.feature || c.name || ""}(${(c.value || c.shap || 0).toFixed(2)})`).join(" ");
+        return `<tr><td>${esc(item.query || "")}</td><td>${esc(item.teacher_name || item.teacher_id || "")}</td><td>${esc(contribs)}</td></tr>`;
+      }).join("") +
+      `</tbody></table></div>`;
+  }
+  return html || `<p class="ws-muted">无数据。</p>`;
+}
+
+function renderExtPca(data) {
+  const evr = data.explained_variance_ratio || [];
+  const cum = data.cumulative_variance_ratio || [];
+  const featureNames = data.feature_names || [];
+  let html = `<div class="ws-kv"><div class="k">样本数</div><div class="v">${data.n_samples || 0}</div>` +
+    `<div class="k">特征数</div><div class="v">${data.n_features || 0}</div></div>`;
+  if (evr.length) {
+    html += `<div class="ws-quality-panel" style="margin-top:12px"><h3>方差解释率</h3><div class="ws-bars">` +
+      evr.slice(0, 6).map((v, i) =>
+        `<div class="ws-bar-row"><label>PC${i + 1}</label>` +
+        `<div class="ws-bar-track"><i class="ws-bar-fill" style="width:${Math.round(v * 100)}%"></i></div>` +
+        `<b>${(v * 100).toFixed(1)}%</b></div>`
+      ).join("") + `</div>` +
+      `<p class="ws-muted">累计：${(cum.length ? (cum[cum.length - 1] * 100).toFixed(1) : 0)}%（前 ${evr.length} 个主成分）</p></div>`;
+  }
+  const comps = data.components || {};
+  if (Object.keys(comps).length) {
+    html += `<div class="ws-table-wrap" style="margin-top:12px"><table class="ws-table" style="min-width:0">` +
+      `<thead><tr><th>主成分</th><th>特征</th><th>载荷</th></tr></thead><tbody>` +
+      Object.entries(comps).slice(0, 2).map(([pc, comp]) => {
+        const loadings = comp.loadings || {};
+        return Object.entries(loadings).slice(0, 5).map(([feat, val]) =>
+          `<tr><td>${esc(pc)}</td><td>${esc(feat)}</td><td>${Number(val).toFixed(3)}</td></tr>`
+        ).join("");
+      }).join("") +
+      `</tbody></table></div>`;
+  }
+  return html;
+}
+
+function renderExtAnomaly(data) {
+  const items = Array.isArray(data) ? data : (data.items || []);
+  if (!items.length) return `<p class="ws-muted">无异常记录。</p>`;
+  return `<div class="ws-table-wrap"><table class="ws-table" style="min-width:0">` +
+    `<thead><tr><th>教师</th><th>学院</th><th>评分</th><th>极端特征</th><th>原因</th></tr></thead><tbody>` +
+    items.slice(0, 20).map(item => `<tr>` +
+      `<td>${esc(item.name || "")}</td>` +
+      `<td>${esc(item.college || "")}</td>` +
+      `<td>${(item.score || 0).toFixed(1)}</td>` +
+      `<td>${esc((item.top_extreme_features || []).join(", "))}</td>` +
+      `<td>${esc((item.reasons || []).join("; "))}</td>` +
+    `</tr>`).join("") +
+    `</tbody></table></div>`;
+}
+
+function renderExtKgSearch(data) {
+  const kg = data.kg || {};
+  const queries = data.per_query || [];
+  let html = `<div class="ws-kv"><div class="k">节点类型</div><div class="v">${esc((kg.node_types || []).join(", "))}</div>` +
+    `<div class="k">边类型</div><div class="v">${esc((kg.edge_types || []).join(", "))}</div>` +
+    `<div class="k">最大跳数</div><div class="v">${kg.max_hops || 0}</div>` +
+    `<div class="k">权重</div><div class="v">${esc(JSON.stringify(kg.weights || {}))}</div></div>`;
+  if (queries.length) {
+    html += `<div class="ws-table-wrap" style="margin-top:12px"><table class="ws-table" style="min-width:0">` +
+      `<thead><tr><th>查询</th><th>BM25 NDCG</th><th>Topic NDCG</th><th>KG NDCG</th><th>融合 NDCG</th></tr></thead><tbody>` +
+      queries.slice(0, 20).map(q => `<tr>` +
+        `<td>${esc(q.query || "")}</td>` +
+        `<td>${(q.bm25 || {}).ndcg10 || 0}</td>` +
+        `<td>${(q.topic || {}).ndcg10 || 0}</td>` +
+        `<td>${(q.kg || {}).ndcg10 || 0}</td>` +
+        `<td style="color:var(--accent)">${((q.hybrid_3 || {}).ndcg10 || 0).toFixed(3)}</td>` +
+      `</tr>`).join("") +
+      `</tbody></table></div>`;
+  }
+  return html;
+}
+
+function renderExtGeneric(data) {
+  return `<pre style="white-space:pre-wrap;font-size:11px;color:var(--ink-2);margin:0;max-height:400px;overflow:auto">${esc(JSON.stringify(data, null, 2))}</pre>`;
+}
+
+async function toggleExtDetail(moduleId) {
+  const isExpanded = W.extExpanded[moduleId];
+  if (isExpanded) {
+    W.extExpanded[moduleId] = false;
+    renderExtCards();
+    return;
+  }
+  W.extExpanded[moduleId] = true;
+  const detailId = "ext-detail-" + moduleId;
+  const existing = el(detailId);
+  if (existing) {
+    if (!W.extData[moduleId]) {
+      existing.innerHTML = `<p class="ws-muted">加载数据中…</p>`;
+    }
+  }
+  if (!W.extData[moduleId]) {
+    try {
+      const data = await api("/api/extensions/" + moduleId);
+      W.extData[moduleId] = data.data;
+    } catch (err) {
+      W.extData[moduleId] = null;
+    }
+    renderExtCards();
+    const newDetail = el(detailId);
+    if (newDetail) {
+      newDetail.innerHTML = W.extData[moduleId] ? renderExtDetail(moduleId) : `<p class="ws-muted">无数据。</p>`;
+    }
+    return;
+  }
+  renderExtCards();
+}
+
+async function runExtension(moduleId) {
+  const card = el("ext-card-" + moduleId);
+  if (card) card.classList.add("ws-ext-running");
+  try {
+    await api("/api/extensions/" + moduleId + "/run", { method: "POST" });
+    startExtPolling(moduleId);
+  } catch (err) {
+    if (card) card.classList.remove("ws-ext-running");
+    card && card.classList.add("ws-ext-error");
+    const btn = card ? card.querySelector("[data-run]") : null;
+    if (btn) { btn.textContent = "运行失败"; setTimeout(() => { if (btn) btn.textContent = "重新运行"; }, 2000); }
+  }
+}
+
+function startExtPolling(moduleId) {
+  if (W.extRunTimers[moduleId]) return;
+  let ticks = 0;
+  W.extRunTimers[moduleId] = window.setInterval(async () => {
+    ticks += 1;
+    if (ticks > 100) {
+      stopExtPolling(moduleId);
+      loadExtensions();
+      return;
+    }
+    try {
+      const data = await api("/api/extensions/" + moduleId + "/status");
+      const status = data.status;
+      if (status === "done" || status === "error" || status === "idle") {
+        stopExtPolling(moduleId);
+        delete W.extData[moduleId];
+        await loadExtensions();
+        const card = el("ext-card-" + moduleId);
+        if (card) {
+          if (status === "done") {
+            card.style.borderColor = "var(--accent)";
+            setTimeout(() => { if (card) card.style.borderColor = ""; }, 1500);
+          }
+          if (W.extExpanded[moduleId]) {
+            try {
+              const detail = await api("/api/extensions/" + moduleId);
+              W.extData[moduleId] = detail.data;
+            } catch (e) { /* ignore */ }
+            const detailEl = el("ext-detail-" + moduleId);
+            if (detailEl) detailEl.innerHTML = renderExtDetail(moduleId);
+          }
+        }
+      }
+    } catch (err) {
+      /* 轮询失败继续下一轮 */
+    }
+  }, 3000);
+}
+
+function stopExtPolling(moduleId) {
+  if (W.extRunTimers[moduleId]) {
+    window.clearInterval(W.extRunTimers[moduleId]);
+    delete W.extRunTimers[moduleId];
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initTheme();
   bind();
   loadStatus();
   loadHistory();
+  initTabs();
   const token = initialJobToken();
   if (token) openJob(token);
 });
