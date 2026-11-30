@@ -748,32 +748,33 @@ function renderExtCards() {
     return;
   }
   grid.innerHTML = W.extItems.map(item => {
-    const isExpanded = W.extExpanded[item.id];
     const isRunning = item.run_status === "running";
     const isError = item.run_status === "error";
     const cls = isRunning ? "ws-ext-running" : isError ? "ws-ext-error" : "";
     const statusCls = isRunning ? "ws-ext-status-running" : isError ? "ws-ext-status-error" : "ws-ext-status-ready";
     const statusLabel = isRunning ? "运行中" : isError ? "失败" : item.has_data ? "就绪" : "无数据";
-    const metricsHtml = (item.metrics || []).map(m =>
+    const metricsHtml = (item.metrics || []).slice(0, 4).map(m =>
       `<div class="ws-ext-metric ${m[3] || ""}"><span>${esc(m[0])}</span>` +
       `<strong>${esc(m[1])}</strong>` + (m[2] ? `<em>${esc(m[2])}</em>` : "") + `</div>`
     ).join("");
-    return `<div class="ws-card ws-ext-card ${cls} ${isExpanded ? "ws-ext-open" : ""}" id="ext-card-${esc(item.id)}">` +
-      `<div class="ws-ext-card-head" data-head="${esc(item.id)}">` +
+    return `<div class="ws-card ws-ext-card ${cls}" id="ext-card-${esc(item.id)}">` +
+      `<div class="ws-ext-card-body" data-open="${esc(item.id)}">` +
         `<div class="ws-ext-card-title">` +
           `<h2>${esc(item.name_zh)}</h2>` +
           `<p class="ws-ext-card-desc">${esc(item.description)}</p>` +
         `</div>` +
-        `<div class="ws-ext-card-side">` +
+        (metricsHtml ? `<div class="ws-ext-metrics">${metricsHtml}</div>` : "") +
+        `<div class="ws-ext-card-foot">` +
           `<span class="ws-ext-status ${statusCls}">${statusLabel}</span>` +
-          `<button class="btn btn-ghost ws-ext-run-btn" data-run="${esc(item.id)}" type="button" ${isRunning ? "disabled" : ""}>` +
-            `${isRunning ? "运行中…" : "重新运行"}` +
-          `</button>` +
+          (item.last_modified ? `<span class="ws-ext-meta">更新于 ${esc(item.last_modified)}</span>` : "") +
+          `<span class="ws-ext-view">查看详情 →</span>` +
         `</div>` +
       `</div>` +
-      (metricsHtml ? `<div class="ws-ext-metrics">${metricsHtml}</div>` : "") +
-      (item.last_modified ? `<div class="ws-ext-meta">更新于 ${esc(item.last_modified)}</div>` : "") +
-      (isExpanded ? `<div class="ws-ext-detail-panel" id="ext-detail-${esc(item.id)}">${renderExtDetail(item.id)}</div>` : "") +
+      `<div class="ws-ext-card-actions">` +
+        `<button class="btn btn-ghost ws-ext-run-btn" data-run="${esc(item.id)}" type="button" ${isRunning ? "disabled" : ""}>` +
+          `${isRunning ? "运行中…" : "重新运行"}` +
+        `</button>` +
+      `</div>` +
     `</div>`;
   }).join("");
 
@@ -783,9 +784,9 @@ function renderExtCards() {
       runExtension(btn.dataset.run);
     });
   });
-  grid.querySelectorAll("[data-head]").forEach(head => {
-    head.addEventListener("click", () => toggleExtDetail(head.dataset.head));
-    head.style.cursor = "pointer";
+  grid.querySelectorAll("[data-open]").forEach(body => {
+    body.addEventListener("click", () => openExtDetailPage(body.dataset.open));
+    body.style.cursor = "pointer";
   });
 }
 
@@ -1015,36 +1016,47 @@ function renderExtGeneric(data) {
   return `<pre class="ws-ext-pre">${esc(JSON.stringify(data, null, 2))}</pre>`;
 }
 
-async function toggleExtDetail(moduleId) {
-  const isExpanded = W.extExpanded[moduleId];
-  if (isExpanded) {
-    W.extExpanded[moduleId] = false;
-    renderExtCards();
-    return;
+async function openExtDetailPage(moduleId) {
+  const page = el("ext-detail-page");
+  if (!page) return;
+  const item = W.extItems.find(i => i.id === moduleId);
+  const nameZh = item ? item.name_zh : moduleId;
+  const desc = item ? item.description : "";
+
+  page.classList.remove("hidden");
+  el("extensions-grid").classList.add("hidden");
+  page.innerHTML = `<div class="ws-ext-page-loading"><p class="ws-muted">加载数据中…</p></div>`;
+
+  try {
+    const data = await api("/api/extensions/" + moduleId);
+    W.extData[moduleId] = data.data;
+    const detailHtml = W.extData[moduleId] ? renderExtDetail(moduleId) : `<p class="ws-muted">无数据。</p>`;
+    page.innerHTML =
+      `<div class="ws-ext-page">` +
+        `<button class="btn btn-ghost ws-ext-page-back" type="button">← 返回模块列表</button>` +
+        `<div class="ws-ext-page-head">` +
+          `<h2>${esc(nameZh)}</h2>` +
+          (desc ? `<p>${esc(desc)}</p>` : "") +
+        `</div>` +
+        `<div class="ws-ext-page-body">${detailHtml}</div>` +
+      `</div>`;
+    page.querySelector(".ws-ext-page-back").addEventListener("click", closeExtDetailPage);
+  } catch (err) {
+    page.innerHTML = `<div class="ws-ext-page">` +
+      `<button class="btn btn-ghost ws-ext-page-back" type="button">← 返回模块列表</button>` +
+      `<div class="ws-ext-page-body"><p class="ws-inline-status error">加载失败：${esc(err.message)}</p></div>` +
+      `</div>`;
+    page.querySelector(".ws-ext-page-back").addEventListener("click", closeExtDetailPage);
   }
-  W.extExpanded[moduleId] = true;
-  const detailId = "ext-detail-" + moduleId;
-  const existing = el(detailId);
-  if (existing) {
-    if (!W.extData[moduleId]) {
-      existing.innerHTML = `<p class="ws-muted">加载数据中…</p>`;
-    }
-  }
-  if (!W.extData[moduleId]) {
-    try {
-      const data = await api("/api/extensions/" + moduleId);
-      W.extData[moduleId] = data.data;
-    } catch (err) {
-      W.extData[moduleId] = null;
-    }
-    renderExtCards();
-    const newDetail = el(detailId);
-    if (newDetail) {
-      newDetail.innerHTML = W.extData[moduleId] ? renderExtDetail(moduleId) : `<p class="ws-muted">无数据。</p>`;
-    }
-    return;
-  }
-  renderExtCards();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closeExtDetailPage() {
+  const page = el("ext-detail-page");
+  if (!page) return;
+  page.classList.add("hidden");
+  page.innerHTML = "";
+  el("extensions-grid").classList.remove("hidden");
 }
 
 async function runExtension(moduleId) {

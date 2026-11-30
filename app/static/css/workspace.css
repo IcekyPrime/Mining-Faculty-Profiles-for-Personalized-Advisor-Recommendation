@@ -533,51 +533,27 @@
   margin-bottom: 0;
   overflow: hidden;
 }
-.ws-ext-card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 16px 20px 12px;
+.ws-ext-card-body {
+  padding: 18px 20px 14px;
   cursor: pointer;
   transition: background .15s;
 }
-.ws-ext-card-head:hover { background: var(--surface-2); }
-.ws-ext-card-title { min-width: 0; flex: 1; }
+.ws-ext-card-body:hover { background: var(--surface-2); }
+.ws-ext-card-body:hover .ws-ext-view { color: var(--accent); }
 .ws-ext-card-title h2 {
   font-size: 15px;
   line-height: 1.3;
-  margin-bottom: 3px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.ws-ext-card-title h2::after {
-  content: "›";
-  font-size: 16px;
-  color: var(--ink-3);
-  transition: transform .2s, color .2s;
-  margin-left: auto;
-}
-.ws-ext-card.ws-ext-open .ws-ext-card-title h2::after {
-  transform: rotate(90deg);
-  color: var(--accent);
+  margin-bottom: 4px;
 }
 .ws-ext-card-desc {
   color: var(--ink-3);
   font-size: 11px;
   line-height: 1.5;
-  margin: 0;
+  margin: 0 0 12px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-.ws-ext-card-side {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
 }
 .ws-ext-status {
   font-size: 10px;
@@ -589,9 +565,29 @@
 .ws-ext-status-ready { color: var(--accent); background: var(--accent-soft); }
 .ws-ext-status-running { color: var(--gold); background: var(--gold-soft); }
 .ws-ext-status-error { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.ws-ext-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  color: var(--ink-3);
+}
+.ws-ext-meta { white-space: nowrap; }
+.ws-ext-view {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+  transition: color .15s;
+}
+.ws-ext-card-actions {
+  padding: 0 20px 14px;
+  display: flex;
+  justify-content: flex-end;
+}
 .ws-ext-run-btn {
   font-size: 11px;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 6px;
   white-space: nowrap;
 }
@@ -601,7 +597,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: 8px;
-  padding: 0 20px 12px;
 }
 .ws-ext-metric {
   background: var(--surface-2);
@@ -638,35 +633,62 @@
 .ws-ext-metric.danger strong { color: var(--danger); }
 .ws-ext-metric.warn strong { color: var(--gold); }
 .ws-ext-metric.accent strong { color: var(--accent); }
-.ws-ext-meta {
-  padding: 0 20px 12px;
-  font-size: 10px;
+
+/* ── 详情页 ──────────────────────────────────────────────────────────── */
+.ws-ext-page {
+  animation: ws-ext-page-in .2s ease;
+}
+@keyframes ws-ext-page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ws-ext-page-back {
+  font-size: 12px;
+  padding: 6px 14px;
+  margin-bottom: 16px;
+}
+.ws-ext-page-head {
+  margin-bottom: 20px;
+}
+.ws-ext-page-head h2 {
+  font-size: 22px;
+  line-height: 1.3;
+  margin-bottom: 6px;
+}
+.ws-ext-page-head p {
   color: var(--ink-3);
+  font-size: 13px;
+  max-width: 720px;
+  line-height: 1.6;
 }
-.ws-ext-detail-panel {
-  padding: 16px 20px 20px;
-  border-top: 1px solid var(--line);
-  background: var(--surface-2);
-}
-.ws-ext-detail-panel > * + * { margin-top: 12px; }
-.ws-ext-detail-panel .ws-quality-grid { margin-bottom: 0; }
-.ws-ext-detail-panel .ws-table { min-width: 0; table-layout: auto; }
-.ws-ext-detail-panel .ws-table-wrap { max-height: 360px; overflow-y: auto; }
-.ws-ext-detail-panel .ws-table th { font-size: 10px; white-space: nowrap; }
-.ws-ext-detail-panel .ws-table td { font-size: 11px; word-break: break-word; }
-.ws-ext-detail-panel .ws-kv {
+.ws-ext-page-body {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 8px;
+  gap: 16px;
 }
-.ws-ext-detail-panel .ws-kv > div {
-  background: var(--surface);
+.ws-ext-page-body .ws-kv {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+.ws-ext-page-body .ws-kv > div {
+  background: var(--surface-2);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px 10px;
+  border-radius: 10px;
+  padding: 10px 12px;
 }
-.ws-ext-detail-panel .ws-kv .k { font-size: 10px; color: var(--ink-3); }
-.ws-ext-detail-panel .ws-kv .v { font-size: 13px; font-weight: 600; word-break: break-all; }
+.ws-ext-page-body .ws-kv .k { font-size: 10px; color: var(--ink-3); }
+.ws-ext-page-body .ws-kv .v { font-size: 15px; font-weight: 700; word-break: break-all; }
+.ws-ext-page-body .ws-quality-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.ws-ext-page-body .ws-table { min-width: 0; table-layout: auto; }
+.ws-ext-page-body .ws-table-wrap { max-height: 480px; overflow-y: auto; }
+.ws-ext-page-body .ws-table th { font-size: 11px; white-space: nowrap; }
+.ws-ext-page-body .ws-table td { font-size: 12px; word-break: break-word; }
+.ws-ext-page-body .ws-issue-list { font-size: 12px; }
+.ws-ext-page-body .ws-bars { font-size: 12px; }
 /* 异常检测卡片列表 */
 .ws-ext-anomaly-list {
   display: grid;
@@ -676,7 +698,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 12px 14px;
+  padding: 14px 16px;
 }
 .ws-ext-anomaly-card .ws-anomaly-head {
   display: flex;
@@ -685,35 +707,35 @@
   margin-bottom: 8px;
 }
 .ws-ext-anomaly-card .ws-anomaly-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .ws-ext-anomaly-card .ws-anomaly-score {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--danger);
   font-weight: 700;
 }
 .ws-ext-anomaly-card .ws-anomaly-college {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 .ws-ext-anomaly-card .ws-anomaly-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 .ws-ext-anomaly-card .ws-anomaly-tag {
-  font-size: 10px;
-  padding: 2px 6px;
+  font-size: 11px;
+  padding: 2px 8px;
   border-radius: 4px;
   background: var(--surface-2);
   color: var(--ink-2);
 }
 .ws-ext-anomaly-card .ws-anomaly-reasons {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-3);
-  line-height: 1.5;
+  line-height: 1.6;
 }
 .ws-ext-anomaly-card .ws-anomaly-reasons b {
   color: var(--ink-2);
@@ -722,15 +744,15 @@
 .ws-ext-accent { color: var(--accent); }
 .ws-ext-pre {
   white-space: pre-wrap;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-2);
   margin: 0;
-  max-height: 400px;
+  max-height: 480px;
   overflow: auto;
-  padding: 10px 12px;
-  background: var(--surface);
+  padding: 12px 14px;
+  background: var(--surface-2);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 10px;
   font-family: var(--mono, monospace);
   line-height: 1.6;
 }
