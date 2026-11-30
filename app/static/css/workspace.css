@@ -4,25 +4,80 @@
    ================================================================ */
 .workspace-body { overflow-x: hidden; }
 
-.ws-lang {
-  display: inline-flex;
-  padding: 2px;
+/* ── 顶部设置菜单 ────────────────────────────────────────────────────── */
+.ws-topmenu { position: relative; margin-left: 2px; }
+.ws-topmenu-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--surface);
-  margin-left: 2px;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
 }
-.ws-lang button {
+.ws-topmenu-btn:hover { color: var(--ink); border-color: var(--ink-3); background: var(--surface-2); }
+.ws-topmenu-btn[aria-expanded="true"] { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.ws-topmenu-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ws-topmenu-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 180px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 6px;
+  z-index: 100;
+}
+.ws-topmenu-dropdown.hidden { display: none; }
+.ws-topmenu-section { padding: 4px 0; }
+.ws-topmenu-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-3);
+  letter-spacing: .06em;
+  padding: 6px 10px 4px;
+  text-transform: uppercase;
+}
+.ws-topmenu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 7px 10px;
   border: 0;
   background: transparent;
-  color: var(--ink-3);
-  padding: 4px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
+  color: var(--ink-2);
+  font-size: 13px;
+  border-radius: 8px;
   cursor: pointer;
+  text-align: left;
+  transition: background .12s;
 }
-.ws-lang button.active { background: var(--accent-soft); color: var(--accent); }
+.ws-topmenu-row:hover { background: var(--surface-2); }
+.ws-topmenu-row .ws-check {
+  font-style: normal;
+  color: var(--accent);
+  font-size: 14px;
+  visibility: hidden;
+}
+.ws-topmenu-row.active { color: var(--ink); }
+.ws-topmenu-row.active .ws-check { visibility: visible; }
+.ws-topmenu-row.active { background: var(--accent-soft); }
+.ws-topmenu-divider {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4px 0;
+}
+.ws-topmenu-action {
+  color: var(--ink-2);
+}
+.ws-topmenu-action:hover { background: var(--surface-2); color: var(--ink); }
 .topnav a.active { color: var(--accent); background: var(--accent-soft); }
 
 .ws-shell {

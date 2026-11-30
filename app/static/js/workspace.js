@@ -85,9 +85,12 @@ function initTheme() {
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  const button = el("theme-toggle");
-  button.textContent = theme === "dark" ? t("nav.theme.light") : t("nav.theme.dark");
-  button.setAttribute("aria-label", theme === "dark" ? "切换到浅色模式" : "切换到深色模式");
+  document.querySelectorAll("[data-setting='theme']").forEach(row => {
+    row.classList.toggle("active", row.dataset.value === theme);
+  });
+  document.querySelectorAll("[data-check]").forEach(check => {
+    check.style.visibility = check.dataset.check === theme ? "visible" : "hidden";
+  });
 }
 
 function toggleTheme() {
@@ -611,7 +614,6 @@ function bind() {
   el("preview-btn").addEventListener("click", preview);
   el("ai-review-btn").addEventListener("click", aiReview);
   el("apply-btn").addEventListener("click", applyRows);
-  el("theme-toggle").addEventListener("click", toggleTheme);
   el("row-filter").addEventListener("click", event => {
     const button = event.target.closest("[data-status]");
     if (!button) return;
@@ -634,6 +636,79 @@ function bind() {
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") closeDrawer();
   });
+}
+
+/* ── 顶部设置菜单 ────────────────────────────────────────────────────── */
+
+function initTopMenu() {
+  const btn = el("topmenu-btn");
+  const dropdown = el("topmenu-dropdown");
+  if (!btn || !dropdown) return;
+
+  function closeMenu() {
+    dropdown.classList.add("hidden");
+    btn.setAttribute("aria-expanded", "false");
+  }
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = !dropdown.classList.contains("hidden");
+    dropdown.classList.toggle("hidden", isOpen);
+    btn.setAttribute("aria-expanded", String(!isOpen));
+    if (!isOpen) syncMenuChecks();
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!dropdown.contains(e.target) && e.target !== btn) closeMenu();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeMenu();
+  });
+
+  function syncMenuChecks() {
+    const theme = document.documentElement.dataset.theme || "light";
+    document.querySelectorAll("[data-setting='theme']").forEach(row => {
+      row.classList.toggle("active", row.dataset.value === theme);
+      const check = row.querySelector(".ws-check");
+      if (check) check.style.visibility = row.dataset.value === theme ? "visible" : "hidden";
+    });
+    document.querySelectorAll("[data-setting='lang']").forEach(row => {
+      const current = (window.MentorI18n && window.MentorI18n.getLang && window.MentorI18n.getLang()) || "zh";
+      row.classList.toggle("active", row.dataset.value === current);
+      const check = row.querySelector(".ws-check");
+      if (check) check.style.visibility = row.dataset.value === current ? "visible" : "hidden";
+    });
+  }
+
+  dropdown.querySelectorAll("[data-setting='theme']").forEach(row => {
+    row.addEventListener("click", () => {
+      const next = row.dataset.value;
+      if (next !== document.documentElement.dataset.theme) {
+        applyTheme(next);
+        try { localStorage.setItem("mentor-theme", next); } catch (err) {}
+      }
+      closeMenu();
+    });
+  });
+
+  dropdown.querySelectorAll("[data-setting='lang']").forEach(row => {
+    row.addEventListener("click", () => {
+      const lang = row.dataset.value;
+      if (window.MentorI18n && window.MentorI18n.setLang) {
+        window.MentorI18n.setLang(lang);
+      }
+      closeMenu();
+    });
+  });
+
+  const settingsBtn = el("topmenu-settings");
+  if (settingsBtn) {
+    settingsBtn.addEventListener("click", () => {
+      closeMenu();
+      const orig = el("settings-btn");
+      if (orig) orig.click();
+    });
+  }
 }
 
 /* ── 数据挖掘扩展页签 ────────────────────────────────────────────────── */
@@ -1034,6 +1109,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadStatus();
   loadHistory();
   initTabs();
+  initTopMenu();
   const token = initialJobToken();
   if (token) openJob(token);
 });
