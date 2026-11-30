@@ -47,6 +47,12 @@ STOPWORDS = set("""
 工程研究中心 工程技术研究中心 协同创新中心 前沿科学中心
 """.split())
 
+# 指代词/过渡词：研究方向描述中常见的无意义代词，不作为关键词
+DEICTIC_STOPWORDS = set("""
+上述 如下 如下 其中 此外 另外 同时 目前 近年 近年 近年 以来 至今 至今
+""".split())
+STOPWORDS |= DEICTIC_STOPWORDS
+
 # 常见会议/期刊缩写与英文虚词：避免论文标题把词表污染
 ACRONYMS = {
     "acm", "ieee", "ccf", "sig", "sosp", "osdi", "eurosys", "asplos", "usenix", "vldb",

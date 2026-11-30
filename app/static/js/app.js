@@ -135,6 +135,9 @@ function esc(value) {
     .replace(/'/g, "&#39;");
 }
 
+// 指代词/过渡词：研究方向标签中不应出现的无意义代词
+const KEYWORD_STOPWORDS = new Set(["上述", "如下", "其中", "此外", "另外", "目前", "近年", "以来", "至今", "如下所示"]);
+
 function tr(key, fallback) {
   if (window.MentorI18n && window.MentorI18n.t) {
     const text = window.MentorI18n.t(key);
@@ -591,7 +594,7 @@ function renderDetail(data) {
   const meta = collegeMeta(data.college);
   const honors = (data.honors || []).map((honor) => `<span class="badge">${esc(honor)}</span>`).join("");
   const phd = data.is_phd_advisor ? '<span class="badge badge-phd">博导</span>' : "";
-  const keywords = (data.keywords || []).map((keyword) => `<span class="tag" data-kw="${esc(keyword)}">${esc(keyword)}</span>`).join("");
+  const keywords = (data.keywords || []).filter((k) => !KEYWORD_STOPWORDS.has(k)).map((keyword) => `<span class="tag" data-kw="${esc(keyword)}">${esc(keyword)}</span>`).join("");
   const ratingAvg = data.rating && data.rating.avg != null ? Number(data.rating.avg) : null;
   const ratingCount = data.rating ? Number(data.rating.count || 0) : 0;
   const paperTotal = data.paper_total != null ? data.paper_total : (data.papers || []).length;

@@ -7,6 +7,9 @@
   let loading = false;
   let lastData = null;
 
+  const KW_STOP = new Set(["上述", "如下", "其中", "此外", "另外", "目前", "近年", "以来", "至今", "如下所示"]);
+  function filterKw(kws) { return (kws || []).filter(function (w) { return !KW_STOP.has(w); }); }
+
   function esc(value) {
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;")
@@ -135,14 +138,14 @@
     const node = document.getElementById("insight-clusters");
     if (!node) return;
     node.innerHTML = items.map(function (cluster) {
-      const tags = (cluster.keywords || []).map(function (word) {
+      const tags = filterKw(cluster.keywords).map(function (word) {
         return '<span class="mini-tag">' + esc(word) + '</span>';
       }).join("");
       const members = (cluster.members || []).map(function (member) {
         return '<button class="member-link" type="button" data-id="' + esc(member.id) + '">' +
           esc(member.name) + '</button>';
       }).join("");
-      const clusterName = (cluster.keywords || []).slice(0, 3).join(" / ") || ("簇 " + esc(cluster.id));
+      const clusterName = filterKw(cluster.keywords).slice(0, 3).join(" / ") || ("簇 " + esc(cluster.id));
       return '<article class="cluster-card">' +
         '<div class="cluster-head"><strong>' + esc(clusterName) + '</strong>' +
         '<span class="cluster-size">' + esc(cluster.size) + ' 人</span></div>' +
@@ -181,7 +184,7 @@
     node.innerHTML = '<p class="chart-note">共 ' + esc(count) + ' 个社区，列出人数最多的 6 个。</p>' +
       items.map(function (item) {
         const pct = Math.round(item.size / max * 100);
-        const commName = (item.keywords || []).slice(0, 3).join(" / ") || ("社区 " + esc(item.id));
+        const commName = filterKw(item.keywords).slice(0, 3).join(" / ") || ("社区 " + esc(item.id));
         return '<div class="community-row">' +
           '<span class="community-name">' + esc(commName) + '</span>' +
           '<span class="community-track"><i style="width:' + pct + '%"></i></span>' +
