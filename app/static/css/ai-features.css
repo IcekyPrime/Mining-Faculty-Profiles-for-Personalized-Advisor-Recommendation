@@ -205,6 +205,7 @@
   gap: 9px;
   margin-top: 12px;
 }
+.ai-span-2 { grid-column: 1 / -1; }
 .ai-field {
   display: grid;
   gap: 4px;

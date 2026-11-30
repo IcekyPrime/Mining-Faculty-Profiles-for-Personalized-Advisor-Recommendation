@@ -283,7 +283,7 @@ mark.hit {
   padding: 2px 0;
 }
 .sl-open:hover { color: var(--accent); }
-.sl-remove:hover { color: #c2605a; }
+.sl-remove:hover { color: var(--danger); }
 
 .shortlist-empty {
   padding: 34px 18px;
@@ -301,7 +301,7 @@ mark.hit {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(8, 13, 10, 0.55);
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
   backdrop-filter: blur(3px);
 }
 
@@ -407,7 +407,7 @@ mark.hit {
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--surface);
-  box-shadow: 0 30px 80px rgba(8, 13, 10, 0.4);
+  box-shadow: 0 30px 80px color-mix(in srgb, var(--ink) 40%, transparent);
 }
 
 .command-input-wrap {

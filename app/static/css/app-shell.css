@@ -118,7 +118,6 @@
   color: var(--gold);
   font-size: 11px;
 }
-.ai-dirty.hidden { display: none; }
 .ai-field.is-invalid input,
 .ai-field.is-invalid select {
   border-color: var(--danger, #b3261e);
@@ -130,7 +129,7 @@
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: rgba(8, 13, 10, 0.5);
+  background: color-mix(in srgb, var(--ink) 50%, transparent);
   backdrop-filter: blur(3px);
 }
 
