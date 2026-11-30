@@ -360,7 +360,7 @@ def main():
     # 4. 保存结果
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 嵌入太大，只保存统计信息 + 前 50 个
+    # 导出全量节点向量（729×32），前端可计算任意教师投影/相似度
     emb_summary = {
         "method": method,
         "dim": EMBED_DIM,
@@ -369,9 +369,9 @@ def main():
         "walk_len": WALK_LENGTH,
         "p": RETURN_BIAS,
         "q": FORWARD_BIAS,
-        "sample_embeddings": {
+        "all_nodes": {
             str(node): [round(v, 4) for v in vec]
-            for node, vec in list(embeddings.items())[:50]
+            for node, vec in sorted(embeddings.items())
         },
     }
 

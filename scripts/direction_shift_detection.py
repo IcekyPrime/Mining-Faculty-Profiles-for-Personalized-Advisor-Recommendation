@@ -337,11 +337,21 @@ def main():
     for r in changepoint_results:
         out = {k: v for k, v in r.items() if k != "values"}
         out["year_series"] = {
-            str(y_min + i): v
+            str(r["year_range"][0] + i): v
             for i, v in enumerate(r["values"])
-            for y_min in [r["year_range"][0]]
         }
         cp_results_out.append(out)
+
+    # 文本漂移：全量（前端可任意聚焦）
+    drift_by_id = {d["teacher_id"]: d for d in drift_results}
+    all_drift_out = []
+    for tid in sorted(eligible.keys()):
+        d = drift_by_id.get(tid) or {}
+        all_drift_out.append({
+            "teacher_id": tid,
+            "name": names.get(tid, f"#{tid}"),
+            **d,
+        })
 
     result = {
         "method": "PELT/Binary Segmentation 变点检测 + TF-IDF 余弦距离文本漂移",
@@ -357,13 +367,14 @@ def main():
                 {k: v for k, v in r.items() if k != "values"}
                 for r in top_shift
             ],
-            "all": cp_results_out[:50],  # 最多保存 50 条
+            "all": cp_results_out,  # 全量（不再只取 50 条）
         },
         "text_drift": {
             "total_analyzed": len(drift_results),
             "significant": n_significant,
             "moderate": n_moderate,
             "top_drift": drift_results[:20],
+            "all": all_drift_out,  # 全量（含无漂移教师）
         },
     }
 

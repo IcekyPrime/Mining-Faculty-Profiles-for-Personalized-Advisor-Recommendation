@@ -243,6 +243,27 @@ def main():
     # 7. 保存结果
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
+    # 全量教师评分（前端可任意聚焦）
+    all_teachers_scores = []
+    for t in teachers:
+        tid = t["id"]
+        orig = all_scores.get(tid)
+        new = propagated.get(tid, orig) if orig is not None else None
+        if orig is None or new is None:
+            continue
+        all_teachers_scores.append({
+            "id": tid,
+            "name": t["name"],
+            "college": (t.get("college") or "")[:14],
+            "original_score": round(float(orig), 4),
+            "propagated_score": round(float(new), 4),
+            "delta": round(float(new - orig), 4),
+            "n_collaborators": G.degree(tid) if tid in G else 0,
+            "paper_count": t.get("paper_count") or 0,
+            "h_index": t.get("h_index"),
+            "is_cold_start": 1 if tid in cold_ids else 0,
+        })
+
     result = {
         "method": "冷启动 PageRank 传播（2 步，alpha=0.85）",
         "params": {
@@ -253,6 +274,7 @@ def main():
             "n_with_collab": len(changes),
         },
         "cold_start_teachers": changes[:50],
+        "all_teachers": all_teachers_scores,
         "summary": {
             "n_improved": n_improved,
             "n_degraded": n_degraded,

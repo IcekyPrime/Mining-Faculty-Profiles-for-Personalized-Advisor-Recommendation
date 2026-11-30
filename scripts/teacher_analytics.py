@@ -246,7 +246,27 @@ def run_anomaly_detection():
             },
             "reasons": reasons,
         })
-    dump_json(anomaly_list, "ext_anomalies.json")
+    # 全量教师分数（前端可任意聚焦）
+    all_scores = [
+        {
+            "teacher_id": rec["teacher_id"],
+            "name": rec["name"],
+            "college": rec["college"],
+            "score": round(float(scores[i]), 4),
+            "label": -1 if labels[i] == -1 else 1,
+            "paper_count": rec["features"].get("paper_count", 0),
+            "z_top": [
+                {"feature": FEATURES[j], "z": round(float(Z[i, j]), 2)}
+                for j in np.argsort(-np.abs(Z[i]))[:3]
+            ],
+        }
+        for i, rec in enumerate(records)
+    ]
+    dump_json({
+        "top20": anomaly_list,
+        "all_scores": all_scores,
+        "n_total": n,
+    }, "ext_anomalies.json")
     lines = []
     lines.append("# 教师画像异常检测（IsolationForest）\n")
     lines.append("## 方法说明\n")

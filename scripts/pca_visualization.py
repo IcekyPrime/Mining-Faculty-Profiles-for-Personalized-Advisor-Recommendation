@@ -142,6 +142,18 @@ def save_results(data, X_scaled, X_pca, pca, scaler, n_components):
             "pca_std": [round(float(X_pca[idxs, j].std()), 3) for j in range(2)],
         }
 
+    # 逐教师 PCA 坐标 + 标准化特征（前端可任意聚焦）
+    result["all_teachers"] = [
+        {
+            "id": d["id"],
+            "name": d["name"],
+            "college": d["college"],
+            "pc": [round(float(v), 3) for v in X_pca[i, :min(n_components, 5)]],
+            "feat": [round(float(v), 3) for v in X_scaled[i, :5]],
+        }
+        for i, d in enumerate(data)
+    ]
+
     out_json = OUT_DIR / "pca_visualization.json"
     out_json.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"已写入 {out_json}")

@@ -105,6 +105,22 @@ def save_results(G, centrality, bridges, node_community, n_communities, names):
             "average_degree": round(2 * G.number_of_edges() / G.number_of_nodes(), 2),
             "connected_components": nx.number_connected_components(G),
         },
+        "nodes_detail": [
+            {
+                "id": int(nid),
+                "name": names.get(nid, {}).get("name", f"#{nid}"),
+                "college": names.get(nid, {}).get("college", ""),
+                "degree": round(centrality["degree"][nid], 4),
+                "betweenness": round(centrality["betweenness"][nid], 4),
+                "pagerank": round(centrality["pagerank"][nid], 4),
+                "closeness": round(centrality["closeness"][nid], 4),
+                "community": int(node_community.get(nid, -1)),
+                "bridge_communities": next(
+                    (n_comm for bid, _, n_comm in bridges if bid == nid), 0
+                ),
+            }
+            for nid in sorted(G.nodes())
+        ],
         "top15_degree": [
             {"id": nid, "name": names.get(nid, {}).get("name", f"#{nid}"),
              "college": names.get(nid, {}).get("college", ""),

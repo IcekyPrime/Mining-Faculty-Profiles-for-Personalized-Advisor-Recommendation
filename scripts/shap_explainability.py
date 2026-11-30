@@ -116,7 +116,32 @@ def load_all_data():
         doc_ids.extend(cands)
 
     X = np.array(X_flat, dtype=np.float32)
-    return X, qids, doc_ids, queries, records, query_meta
+    return X, qids, doc_ids, queries, records, query_meta, index, global_stats
+
+
+def build_full_explanation_matrix(queries, records, index, global_stats):
+    """为每条查询对「全部教师」计算特征（用于全量 SHAP 覆盖）。
+
+    与训练矩阵不同，这里候选集不再限制 Top-50，而是覆盖全部教师，
+    使 all_teachers 能覆盖所有 773 位教师。
+    """
+    X_flat, qids, doc_ids = [], [], []
+    for qi, q in enumerate(queries):
+        query_text = q.get("query", "")
+        if not query_text:
+            continue
+        q_tokens = set(tokenize(query_text))
+        bm25_scores = index.scores(query_text)
+        # 对全部教师建立排名（未命中者排在末尾）
+        tids = [r["item"]["id"] for r in records]
+        ranked = sorted(tids, key=lambda t: -float(bm25_scores.get(t, 0.0)))
+        bm25_rank = {tid: i for i, tid in enumerate(ranked, start=1)}
+        for rec in records:
+            feats = extract_features(query_text, rec, bm25_scores, bm25_rank, q_tokens, global_stats)
+            X_flat.append(feats)
+            qids.append(qi)
+            doc_ids.append(rec["item"]["id"])
+    return np.array(X_flat, dtype=np.float32), qids, doc_ids
 
 
 def compute_shap(model, X):
@@ -129,7 +154,8 @@ def compute_shap(model, X):
     return shap_values, explainer.expected_value
 
 
-def save_results(shap_values, expected_value, model, X, qids, doc_ids, queries, records):
+def save_results(shap_values, expected_value, model, X, qids, doc_ids, queries, records,
+                 shap_full=None, qids_full=None, doc_ids_full=None):
     """保存 JSON 和可视化图。"""
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -182,6 +208,43 @@ def save_results(shap_values, expected_value, model, X, qids, doc_ids, queries, 
         })
 
     result["local_explanations"] = local_explanations
+
+    # 全量教师 top 贡献（前端可任意聚焦）
+    # 优先使用「全量解释矩阵」（覆盖所有教师）；否则回退到训练矩阵
+    base = expected_value if isinstance(expected_value, (int, float, np.floating)) else 0.0
+    rec_by_id = {r["item"]["id"]: r["item"] for r in records}
+    use_sv, use_q, use_d = (shap_full, qids_full, doc_ids_full) if shap_full is not None else (shap_values, qids, doc_ids)
+    teacher_shap: dict[int, list[np.ndarray]] = {}
+    teacher_pred: dict[int, list[float]] = {}
+    teacher_nq: dict[int, int] = {}
+    for row_idx, (qid, did) in enumerate(zip(use_q, use_d)):
+        tid = int(did)
+        teacher_shap.setdefault(tid, []).append(use_sv[row_idx])
+        teacher_pred.setdefault(tid, []).append(base + float(use_sv[row_idx].sum()))
+        teacher_nq[tid] = teacher_nq.get(tid, 0) + 1
+    all_teachers_shap = []
+    for tid in sorted(teacher_shap.keys()):
+        rows = np.array(teacher_shap[tid])
+        mean_row = rows.mean(axis=0)
+        order = np.argsort(-np.abs(mean_row))
+        top5 = [
+            {"feature": FEATURE_NAMES[i], "shap": round(float(mean_row[i]), 4)}
+            for i in order[:5]
+        ]
+        item = rec_by_id.get(tid, {})
+        all_teachers_shap.append({
+            "teacher_id": tid,
+            "name": item.get("name", f"#{tid}"),
+            "avg_prediction": round(float(np.mean(teacher_pred[tid])), 4),
+            "base_value": round(float(base), 4),
+            "n_queries": int(teacher_nq[tid]),
+            "top_contributions": top5,
+            "contributions": [
+                {"feature": FEATURE_NAMES[i], "shap": round(float(mean_row[i]), 4)}
+                for i in range(len(FEATURE_NAMES))
+            ],
+        })
+    result["all_teachers"] = all_teachers_shap
 
     out_json = OUT_DIR / "shap_explainability.json"
     out_json.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -322,7 +385,7 @@ def write_report(result):
 
 def main():
     print("加载数据与特征...")
-    X, qids, doc_ids, queries, records, query_meta = load_all_data()
+    X, qids, doc_ids, queries, records, query_meta, index, global_stats = load_all_data()
     print(f"  特征矩阵: {X.shape[0]} 样本 × {X.shape[1]} 特征")
 
     print("加载/训练 LambdaMART 模型...")
@@ -338,8 +401,18 @@ def main():
     shap_values, expected_value = compute_shap(model, X)
     print(f"  SHAP 矩阵: {shap_values.shape}")
 
+    print("构建全量教师解释矩阵（覆盖所有教师）...")
+    Xf, qids_f, doc_ids_f = build_full_explanation_matrix(queries, records, index, global_stats)
+    print(f"  全量解释矩阵: {Xf.shape[0]} 样本 × {Xf.shape[1]} 特征")
+    explainer = shap.TreeExplainer(model)
+    shap_full = explainer.shap_values(Xf)
+    if isinstance(shap_full, list):
+        shap_full = shap_full[0]
+    print(f"  全量 SHAP 矩阵: {shap_full.shape}")
+
     print("保存结果...")
-    save_results(shap_values, expected_value, model, X, qids, doc_ids, queries, records)
+    save_results(shap_values, expected_value, model, X, qids, doc_ids, queries, records,
+                 shap_full=shap_full, qids_full=qids_f, doc_ids_full=doc_ids_f)
 
     # 读取 JSON 并生成报告
     import json as _json
