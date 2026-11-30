@@ -181,6 +181,8 @@
 
 .cluster-head strong { font-family: var(--display); font-size: 17px; color: var(--ink); }
 
+.cluster-size { font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+
 .mini-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
 
 .mini-tag {

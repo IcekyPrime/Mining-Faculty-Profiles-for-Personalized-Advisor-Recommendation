@@ -142,9 +142,10 @@
         return '<button class="member-link" type="button" data-id="' + esc(member.id) + '">' +
           esc(member.name) + '</button>';
       }).join("");
+      const clusterName = (cluster.keywords || []).slice(0, 3).join(" / ") || ("簇 " + esc(cluster.id));
       return '<article class="cluster-card">' +
-        '<div class="cluster-head"><span class="cluster-id">簇 ' + esc(cluster.id) + '</span>' +
-        '<strong>' + esc(cluster.size) + ' 人</strong></div>' +
+        '<div class="cluster-head"><strong>' + esc(clusterName) + '</strong>' +
+        '<span class="cluster-size">' + esc(cluster.size) + ' 人</span></div>' +
         '<div class="mini-tags">' + tags + '</div>' +
         '<div class="cluster-members">代表：' + members + '</div>' +
         '</article>';
@@ -154,19 +155,20 @@
   function renderTopics(data) {
     const node = document.getElementById("insight-topics");
     if (!node) return;
+    const noteNode = document.getElementById("insight-topics-note");
     const items = data.items || [];
     if (!items.length) {
+      if (noteNode) noteNode.innerHTML = "";
       node.innerHTML = '<p class="muted-note">暂无主题数据。</p>';
       return;
     }
-    const note = '<p class="chart-note">' + esc(data.k || 0) + ' 个主题</p>';
-    node.innerHTML = note + items.map(function (topic) {
+    if (noteNode) noteNode.innerHTML = '<p class="chart-note">' + esc(data.k || 0) + ' 个主题</p>';
+    node.innerHTML = items.map(function (topic) {
       const tags = (topic.terms || []).map(function (word) {
         return '<span class="mini-tag">' + esc(word) + '</span>';
       }).join("");
       return '<article class="cluster-card">' +
-        '<div class="cluster-head"><span class="cluster-id">主题 ' + esc(topic.id) + '</span>' +
-        '<strong>' + esc(topic.label || "") + '</strong></div>' +
+        '<div class="cluster-head"><strong>' + esc(topic.label || "") + '</strong></div>' +
         '<div class="mini-tags">' + tags + '</div>' +
         '</article>';
     }).join("");
