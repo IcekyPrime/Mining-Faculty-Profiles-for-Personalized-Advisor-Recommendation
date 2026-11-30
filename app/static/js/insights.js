@@ -181,8 +181,9 @@
     node.innerHTML = '<p class="chart-note">共 ' + esc(count) + ' 个社区，列出人数最多的 6 个。</p>' +
       items.map(function (item) {
         const pct = Math.round(item.size / max * 100);
+        const commName = (item.keywords || []).slice(0, 3).join(" / ") || ("社区 " + esc(item.id));
         return '<div class="community-row">' +
-          '<span class="community-id">#' + esc(item.id) + '</span>' +
+          '<span class="community-name">' + esc(commName) + '</span>' +
           '<span class="community-track"><i style="width:' + pct + '%"></i></span>' +
           '<span class="community-size">' + esc(item.size) + ' 人</span>' +
           '</div>';

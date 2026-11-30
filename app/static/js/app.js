@@ -662,8 +662,8 @@ function renderDetail(data) {
   }
 
   const miniStats = [];
-  if (data.cluster != null) miniStats.push(`<div class="mini-stat"><b>${esc(data.cluster)}</b><span>研究方向簇</span></div>`);
-  if (data.community != null) miniStats.push(`<div class="mini-stat"><b>${esc(data.community)}</b><span>研究相似社区</span></div>`);
+  if (data.cluster != null) miniStats.push(`<div class="mini-stat"><b>${Number(data.cluster) + 1}</b><span>研究方向簇</span></div>`);
+  if (data.community != null) miniStats.push(`<div class="mini-stat"><b>${Number(data.community) + 1}</b><span>研究相似社区</span></div>`);
   if (data.pagerank != null) miniStats.push(`<div class="mini-stat"><b>${Number(data.pagerank).toFixed(3)}</b><span>PageRank</span></div>`);
   if (data.hits_authority != null) miniStats.push(`<div class="mini-stat"><b>${Number(data.hits_authority).toFixed(3)}</b><span>HITS 权威度</span></div>`);
 

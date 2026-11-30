@@ -212,7 +212,7 @@
 
 .community-row {
   display: grid;
-  grid-template-columns: 42px 1fr 52px;
+  grid-template-columns: auto 1fr 52px;
   align-items: center;
   gap: 10px;
   padding: 5px 0;
@@ -220,7 +220,7 @@
   color: var(--ink-2);
 }
 
-.community-id { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.community-name { color: var(--ink); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .community-size { text-align: right; font-variant-numeric: tabular-nums; }
 
 .rule-grid { width: 100%; border-collapse: collapse; font-size: 12px; }
