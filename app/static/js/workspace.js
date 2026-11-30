@@ -677,47 +677,40 @@ function renderExtCards() {
     const isRunning = item.run_status === "running";
     const isError = item.run_status === "error";
     const cls = isRunning ? "ws-ext-running" : isError ? "ws-ext-error" : "";
-    let statusBadge = "";
-    if (isRunning) {
-      statusBadge = `<span class="ws-report-status applying">运行中…</span>`;
-    } else if (isError) {
-      statusBadge = `<span class="ws-report-status error" title="${esc(item.run_error || "")}">失败</span>`;
-    } else if (item.has_data) {
-      statusBadge = `<span class="ws-report-status applied">就绪</span>`;
-    }
+    const statusCls = isRunning ? "ws-ext-status-running" : isError ? "ws-ext-status-error" : "ws-ext-status-ready";
+    const statusLabel = isRunning ? "运行中" : isError ? "失败" : item.has_data ? "就绪" : "无数据";
     const metricsHtml = (item.metrics || []).map(m =>
       `<div class="ws-ext-metric ${m[3] || ""}"><span>${esc(m[0])}</span>` +
       `<strong>${esc(m[1])}</strong>` + (m[2] ? `<em>${esc(m[2])}</em>` : "") + `</div>`
     ).join("");
-    return `<div class="ws-card ws-ext-card ${cls}" id="ext-card-${esc(item.id)}">` +
-      `<div class="ws-ext-card-head">` +
+    return `<div class="ws-card ws-ext-card ${cls} ${isExpanded ? "ws-ext-open" : ""}" id="ext-card-${esc(item.id)}">` +
+      `<div class="ws-ext-card-head" data-head="${esc(item.id)}">` +
         `<div class="ws-ext-card-title">` +
           `<h2>${esc(item.name_zh)}</h2>` +
           `<p class="ws-ext-card-desc">${esc(item.description)}</p>` +
         `</div>` +
-        `<div class="ws-ext-actions">` +
-          statusBadge +
-          (item.last_modified ? `<span class="ws-ext-time">${esc(item.last_modified)}</span>` : "") +
-          `<button class="btn btn-ghost" data-run="${esc(item.id)}" type="button" ${isRunning ? "disabled" : ""}>` +
+        `<div class="ws-ext-card-side">` +
+          `<span class="ws-ext-status ${statusCls}">${statusLabel}</span>` +
+          `<button class="btn btn-ghost ws-ext-run-btn" data-run="${esc(item.id)}" type="button" ${isRunning ? "disabled" : ""}>` +
             `${isRunning ? "运行中…" : "重新运行"}` +
           `</button>` +
         `</div>` +
       `</div>` +
       (metricsHtml ? `<div class="ws-ext-metrics">${metricsHtml}</div>` : "") +
-      `<div class="ws-ext-footer">` +
-        `<button class="btn btn-ghost ws-ext-detail-toggle" data-detail="${esc(item.id)}" type="button">` +
-          `${isExpanded ? "收起详情 ▲" : "查看详情 ▼"}` +
-        `</button>` +
-      `</div>` +
+      (item.last_modified ? `<div class="ws-ext-meta">更新于 ${esc(item.last_modified)}</div>` : "") +
       (isExpanded ? `<div class="ws-ext-detail-panel" id="ext-detail-${esc(item.id)}">${renderExtDetail(item.id)}</div>` : "") +
     `</div>`;
   }).join("");
 
   grid.querySelectorAll("[data-run]").forEach(btn => {
-    btn.addEventListener("click", () => runExtension(btn.dataset.run));
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      runExtension(btn.dataset.run);
+    });
   });
-  grid.querySelectorAll("[data-detail]").forEach(btn => {
-    btn.addEventListener("click", () => toggleExtDetail(btn.dataset.detail));
+  grid.querySelectorAll("[data-head]").forEach(head => {
+    head.addEventListener("click", () => toggleExtDetail(head.dataset.head));
+    head.style.cursor = "pointer";
   });
 }
 
