@@ -677,20 +677,23 @@ function renderExtCards() {
     const isRunning = item.run_status === "running";
     const isError = item.run_status === "error";
     const cls = isRunning ? "ws-ext-running" : isError ? "ws-ext-error" : "";
-    const metricsHtml = (item.metrics || []).map(m => metricHtml(m[0], m[1], m[2], m[3])).join("");
     let statusBadge = "";
     if (isRunning) {
       statusBadge = `<span class="ws-report-status applying">运行中…</span>`;
     } else if (isError) {
-      statusBadge = `<span class="ws-report-status error" title="${esc(item.run_error || "")}">运行失败</span>`;
+      statusBadge = `<span class="ws-report-status error" title="${esc(item.run_error || "")}">失败</span>`;
     } else if (item.has_data) {
       statusBadge = `<span class="ws-report-status applied">就绪</span>`;
     }
+    const metricsHtml = (item.metrics || []).map(m =>
+      `<div class="ws-ext-metric ${m[3] || ""}"><span>${esc(m[0])}</span>` +
+      `<strong>${esc(m[1])}</strong>` + (m[2] ? `<em>${esc(m[2])}</em>` : "") + `</div>`
+    ).join("");
     return `<div class="ws-card ws-ext-card ${cls}" id="ext-card-${esc(item.id)}">` +
-      `<div class="ws-card-head">` +
-        `<div>` +
+      `<div class="ws-ext-card-head">` +
+        `<div class="ws-ext-card-title">` +
           `<h2>${esc(item.name_zh)}</h2>` +
-          `<p>${esc(item.description)}</p>` +
+          `<p class="ws-ext-card-desc">${esc(item.description)}</p>` +
         `</div>` +
         `<div class="ws-ext-actions">` +
           statusBadge +
@@ -700,10 +703,12 @@ function renderExtCards() {
           `</button>` +
         `</div>` +
       `</div>` +
-      (metricsHtml ? `<div class="ws-metrics">${metricsHtml}</div>` : "") +
-      `<button class="btn btn-ghost ws-ext-detail-toggle" data-detail="${esc(item.id)}" type="button">` +
-        `${isExpanded ? "收起详情 ▲" : "查看详情 ▼"}` +
-      `</button>` +
+      (metricsHtml ? `<div class="ws-ext-metrics">${metricsHtml}</div>` : "") +
+      `<div class="ws-ext-footer">` +
+        `<button class="btn btn-ghost ws-ext-detail-toggle" data-detail="${esc(item.id)}" type="button">` +
+          `${isExpanded ? "收起详情 ▲" : "查看详情 ▼"}` +
+        `</button>` +
+      `</div>` +
       (isExpanded ? `<div class="ws-ext-detail-panel" id="ext-detail-${esc(item.id)}">${renderExtDetail(item.id)}</div>` : "") +
     `</div>`;
   }).join("");

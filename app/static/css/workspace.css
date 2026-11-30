@@ -470,39 +470,117 @@
 /* ── 扩展模块卡片网格 ────────────────────────────────────────────────── */
 .ws-ext-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
   gap: 16px;
 }
 .ws-ext-card {
-  padding: 18px;
+  padding: 0;
   margin-bottom: 0;
+  overflow: hidden;
 }
-.ws-ext-card .ws-card-head { margin-bottom: 12px; }
+.ws-ext-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 20px 14px;
+}
+.ws-ext-card-title { min-width: 0; }
+.ws-ext-card-title h2 {
+  font-size: 15px;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+.ws-ext-card-desc {
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+}
 .ws-ext-actions {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
   flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
-.ws-ext-time { font-size: 10px; color: var(--ink-3); }
+.ws-ext-time { font-size: 10px; color: var(--ink-3); white-space: nowrap; }
 .ws-ext-card.ws-ext-running { border-color: var(--accent); }
 .ws-ext-card.ws-ext-error { border-color: var(--danger); }
-
-/* 展开的详情面板 */
-.ws-ext-detail-panel {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+.ws-ext-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+  padding: 0 20px 14px;
 }
-.ws-ext-detail-panel .ws-metrics { margin-bottom: 12px; }
+.ws-ext-metric {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.ws-ext-metric span {
+  display: block;
+  color: var(--ink-3);
+  font-size: 10px;
+  letter-spacing: .04em;
+  margin-bottom: 2px;
+}
+.ws-ext-metric strong {
+  display: block;
+  font-family: var(--display);
+  font-size: 20px;
+  line-height: 1.2;
+}
+.ws-ext-metric em {
+  display: block;
+  font-style: normal;
+  font-size: 10px;
+  color: var(--ink-3);
+  margin-top: 1px;
+}
+.ws-ext-metric.danger strong { color: var(--danger); }
+.ws-ext-metric.warn strong { color: var(--gold); }
+.ws-ext-metric.accent strong { color: var(--accent); }
+.ws-ext-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 20px 14px;
+}
+.ws-ext-detail-toggle {
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 6px;
+}
+.ws-ext-detail-panel {
+  padding: 16px 20px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
 .ws-ext-detail-panel .ws-quality-grid { margin-bottom: 0; }
 .ws-ext-detail-panel .ws-table { min-width: 0; }
-.ws-ext-detail-panel .ws-table-wrap { max-height: 400px; overflow-y: auto; }
+.ws-ext-detail-panel .ws-table-wrap { max-height: 360px; overflow-y: auto; }
 .ws-ext-detail-panel .ws-table th { font-size: 10px; }
 .ws-ext-detail-panel .ws-table td { font-size: 11px; }
+.ws-ext-detail-panel .ws-kv {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ws-ext-detail-panel .ws-kv > div {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.ws-ext-detail-panel .ws-kv .k { font-size: 10px; color: var(--ink-3); }
+.ws-ext-detail-panel .ws-kv .v { font-size: 13px; font-weight: 600; }
 
 @media (max-width: 720px) {
   .ws-ext-grid { grid-template-columns: 1fr; }
-  .ws-ext-actions { flex-direction: row; align-items: center; }
+  .ws-ext-card-head { flex-direction: column; gap: 8px; }
+  .ws-ext-actions { justify-content: flex-start; }
+  .ws-ext-metrics { grid-template-columns: repeat(2, 1fr); }
 }
