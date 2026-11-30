@@ -811,14 +811,14 @@ function renderExtEntityResolution(data) {
   let html = "";
   const collisions = data.name_collisions || [];
   if (collisions.length) {
-    html += `<div class="ws-quality-panel" style="margin-bottom:12px"><h3>重名教师（${collisions.length} 组）</h3><ul class="ws-issue-list">` +
+    html += `<div class="ws-quality-panel"><h3>重名教师（${collisions.length} 组）</h3><ul class="ws-issue-list">` +
       collisions.slice(0, 10).map(c => `<li><span>${esc(c.name || "")}</span><b>${c.teachers || c.count || ""}</b></li>`).join("") +
       `</ul></div>`;
   }
   const q = data.quality_issues || {};
   const issues = Object.entries(q);
   if (issues.length) {
-    html += `<div class="ws-quality-panel" style="margin-bottom:12px"><h3>数据质量问题</h3><ul class="ws-issue-list">` +
+    html += `<div class="ws-quality-panel"><h3>数据质量问题</h3><ul class="ws-issue-list">` +
       issues.map(([key, v]) => {
         const count = typeof v === "object" && v !== null ? v.count : v;
         return `<li><span>${esc(key)}</span><b>${count}</b></li>`;
@@ -826,7 +826,7 @@ function renderExtEntityResolution(data) {
   }
   const plan = data.repair_plan;
   if (plan && (Array.isArray(plan) ? plan.length : Object.keys(plan).length)) {
-    html += `<div class="ws-quality-panel"><h3>修复建议</h3><pre style="white-space:pre-wrap;font-size:11px;color:var(--ink-2);margin:0">${esc(JSON.stringify(plan, null, 2))}</pre></div>`;
+    html += `<div class="ws-quality-panel"><h3>修复建议</h3><pre class="ws-ext-pre">${esc(JSON.stringify(plan, null, 2))}</pre></div>`;
   }
   return html || `<p class="ws-muted">无详细数据。</p>`;
 }
@@ -838,7 +838,7 @@ function renderExtGraphEmbeddings(data) {
     `<div class="k">维度</div><div class="v">${emb.dim || "—"}</div>` +
     `<div class="k">节点数</div><div class="v">${emb.n_nodes || "—"}</div></div>`;
   const types = { hub: "枢纽节点", bridge: "桥梁节点", influencer: "高影响力", isolated: "孤立节点" };
-  html += `<div class="ws-quality-grid" style="margin-top:12px">`;
+  html += `<div class="ws-quality-grid">`;
   for (const [key, label] of Object.entries(types)) {
     const items = anom[key] || [];
     html += `<div class="ws-quality-panel"><h3>${label}（${items.length}）</h3><ul class="ws-issue-list">` +
@@ -856,7 +856,7 @@ function renderExtDirectionShift(data) {
   let html = `<div class="ws-kv"><div class="k">符合条件教师</div><div class="v">${cp.total_eligible || 0}</div>` +
     `<div class="k">有变点</div><div class="v">${cp.with_changepoint || 0}</div></div>`;
   if (top.length) {
-    html += `<div class="ws-table-wrap" style="margin-top:12px"><table class="ws-table" style="min-width:0">` +
+    html += `<div class="ws-table-wrap"><table class="ws-table" style="min-width:0">` +
       `<thead><tr><th>教师</th><th>学院</th><th>变点位置</th><th>漂移分</th></tr></thead><tbody>` +
       top.slice(0, 20).map(t => `<tr>` +
         `<td>${esc(t.name || t.teacher_name || t.teacher_id || "")}</td>` +
@@ -875,14 +875,14 @@ function renderExtColdStart(data) {
   let html = `<div class="ws-kv"><div class="k">冷启动教师（论文&lt;3篇）</div><div class="v">${params.n_cold_start || 0}</div>` +
     `<div class="k">有合作者</div><div class="v">${params.n_with_collab || 0}</div></div>`;
   if (teachers.length) {
-    html += `<div class="ws-table-wrap" style="margin-top:12px"><table class="ws-table" style="min-width:0">` +
+    html += `<div class="ws-table-wrap"><table class="ws-table" style="min-width:0">` +
       `<thead><tr><th>教师</th><th>学院</th><th>原始分</th><th>传播分</th><th>提升</th></tr></thead><tbody>` +
       teachers.slice(0, 20).map(t => `<tr>` +
         `<td>${esc(t.name || "")}</td>` +
         `<td>${esc(t.college || "")}</td>` +
         `<td>${(t.original_score || 0).toFixed(2)}</td>` +
         `<td>${(t.propagated_score || 0).toFixed(2)}</td>` +
-        `<td style="color:var(--accent)">+${(t.delta || 0).toFixed(2)}</td>` +
+        `<td class="ws-ext-accent">+${(t.delta || 0).toFixed(2)}</td>` +
       `</tr>`).join("") +
       `</tbody></table></div>`;
   }
@@ -901,7 +901,7 @@ function renderExtNetworkCentrality(data) {
     ["top15_pagerank", "PageRank"],
     ["top15_closeness", "接近中心性"],
   ];
-  html += `<div class="ws-quality-grid" style="margin-top:12px">`;
+  html += `<div class="ws-quality-grid">`;
   for (const [key, label] of metrics) {
     const items = data[key] || [];
     html += `<div class="ws-quality-panel"><h3>${label} Top ${items.length}</h3><ul class="ws-issue-list">` +
@@ -921,7 +921,7 @@ function renderExtShap(data) {
   let html = "";
   if (fi.length) {
     const maxVal = Math.max(...fi.map(f => f.mean_abs_shap || 0), 0.001);
-    html += `<div class="ws-quality-panel" style="margin-bottom:12px"><h3>特征重要性（Mean |SHAP|）</h3><div class="ws-bars">` +
+    html += `<div class="ws-quality-panel"><h3>特征重要性（Mean |SHAP|）</h3><div class="ws-bars">` +
       fi.slice(0, 10).map(f =>
         `<div class="ws-bar-row"><label title="${esc(f.feature)}">${esc(f.feature)}</label>` +
         `<div class="ws-bar-track"><i class="ws-bar-fill" style="width:${Math.round((f.mean_abs_shap || 0) / maxVal * 100)}%"></i></div>` +
@@ -947,7 +947,7 @@ function renderExtPca(data) {
   let html = `<div class="ws-kv"><div class="k">样本数</div><div class="v">${data.n_samples || 0}</div>` +
     `<div class="k">特征数</div><div class="v">${data.n_features || 0}</div></div>`;
   if (evr.length) {
-    html += `<div class="ws-quality-panel" style="margin-top:12px"><h3>方差解释率</h3><div class="ws-bars">` +
+    html += `<div class="ws-quality-panel"><h3>方差解释率</h3><div class="ws-bars">` +
       evr.slice(0, 6).map((v, i) =>
         `<div class="ws-bar-row"><label>PC${i + 1}</label>` +
         `<div class="ws-bar-track"><i class="ws-bar-fill" style="width:${Math.round(v * 100)}%"></i></div>` +
@@ -957,7 +957,7 @@ function renderExtPca(data) {
   }
   const comps = data.components || {};
   if (Object.keys(comps).length) {
-    html += `<div class="ws-table-wrap" style="margin-top:12px"><table class="ws-table" style="min-width:0">` +
+    html += `<div class="ws-table-wrap"><table class="ws-table" style="min-width:0">` +
       `<thead><tr><th>主成分</th><th>特征</th><th>载荷</th></tr></thead><tbody>` +
       Object.entries(comps).slice(0, 2).map(([pc, comp]) => {
         const loadings = comp.loadings || {};
@@ -973,16 +973,20 @@ function renderExtPca(data) {
 function renderExtAnomaly(data) {
   const items = Array.isArray(data) ? data : (data.items || []);
   if (!items.length) return `<p class="ws-muted">无异常记录。</p>`;
-  return `<div class="ws-table-wrap"><table class="ws-table" style="min-width:0">` +
-    `<thead><tr><th>教师</th><th>学院</th><th>评分</th><th>极端特征</th><th>原因</th></tr></thead><tbody>` +
-    items.slice(0, 20).map(item => `<tr>` +
-      `<td>${esc(item.name || "")}</td>` +
-      `<td>${esc(item.college || "")}</td>` +
-      `<td>${(item.score || 0).toFixed(1)}</td>` +
-      `<td>${esc((item.top_extreme_features || []).join(", "))}</td>` +
-      `<td>${esc((item.reasons || []).join("; "))}</td>` +
-    `</tr>`).join("") +
-    `</tbody></table></div>`;
+  return `<div class="ws-ext-anomaly-list">` +
+    items.slice(0, 20).map(item => {
+      const feats = item.top_extreme_features || [];
+      const reasons = item.reasons || [];
+      return `<div class="ws-ext-anomaly-card">` +
+        `<div class="ws-anomaly-head">` +
+          `<span class="ws-anomaly-name">${esc(item.name || "")} <span class="ws-anomaly-college">${esc(item.college || "")}</span></span>` +
+          `<span class="ws-anomaly-score">${(item.score || 0).toFixed(1)}</span>` +
+        `</div>` +
+        (feats.length ? `<div class="ws-anomaly-tags">` + feats.map(f => `<span class="ws-anomaly-tag">${esc(f)}</span>`).join("") + `</div>` : "") +
+        (reasons.length ? `<div class="ws-anomaly-reasons"><b>原因：</b>${esc(reasons.join("；"))}</div>` : "") +
+      `</div>`;
+    }).join("") +
+  `</div>`;
 }
 
 function renderExtKgSearch(data) {
@@ -993,14 +997,14 @@ function renderExtKgSearch(data) {
     `<div class="k">最大跳数</div><div class="v">${kg.max_hops || 0}</div>` +
     `<div class="k">权重</div><div class="v">${esc(JSON.stringify(kg.weights || {}))}</div></div>`;
   if (queries.length) {
-    html += `<div class="ws-table-wrap" style="margin-top:12px"><table class="ws-table" style="min-width:0">` +
+    html += `<div class="ws-table-wrap"><table class="ws-table" style="min-width:0">` +
       `<thead><tr><th>查询</th><th>BM25 NDCG</th><th>Topic NDCG</th><th>KG NDCG</th><th>融合 NDCG</th></tr></thead><tbody>` +
       queries.slice(0, 20).map(q => `<tr>` +
         `<td>${esc(q.query || "")}</td>` +
         `<td>${(q.bm25 || {}).ndcg10 || 0}</td>` +
         `<td>${(q.topic || {}).ndcg10 || 0}</td>` +
         `<td>${(q.kg || {}).ndcg10 || 0}</td>` +
-        `<td style="color:var(--accent)">${((q.hybrid_3 || {}).ndcg10 || 0).toFixed(3)}</td>` +
+        `<td class="ws-ext-accent">${((q.hybrid_3 || {}).ndcg10 || 0).toFixed(3)}</td>` +
       `</tr>`).join("") +
       `</tbody></table></div>`;
   }
@@ -1008,7 +1012,7 @@ function renderExtKgSearch(data) {
 }
 
 function renderExtGeneric(data) {
-  return `<pre style="white-space:pre-wrap;font-size:11px;color:var(--ink-2);margin:0;max-height:400px;overflow:auto">${esc(JSON.stringify(data, null, 2))}</pre>`;
+  return `<pre class="ws-ext-pre">${esc(JSON.stringify(data, null, 2))}</pre>`;
 }
 
 async function toggleExtDetail(moduleId) {

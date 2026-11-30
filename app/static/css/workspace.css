@@ -648,16 +648,16 @@
   border-top: 1px solid var(--line);
   background: var(--surface-2);
 }
+.ws-ext-detail-panel > * + * { margin-top: 12px; }
 .ws-ext-detail-panel .ws-quality-grid { margin-bottom: 0; }
-.ws-ext-detail-panel .ws-table { min-width: 0; }
+.ws-ext-detail-panel .ws-table { min-width: 0; table-layout: auto; }
 .ws-ext-detail-panel .ws-table-wrap { max-height: 360px; overflow-y: auto; }
-.ws-ext-detail-panel .ws-table th { font-size: 10px; }
-.ws-ext-detail-panel .ws-table td { font-size: 11px; }
+.ws-ext-detail-panel .ws-table th { font-size: 10px; white-space: nowrap; }
+.ws-ext-detail-panel .ws-table td { font-size: 11px; word-break: break-word; }
 .ws-ext-detail-panel .ws-kv {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   gap: 8px;
-  margin-bottom: 12px;
 }
 .ws-ext-detail-panel .ws-kv > div {
   background: var(--surface);
@@ -666,7 +666,74 @@
   padding: 8px 10px;
 }
 .ws-ext-detail-panel .ws-kv .k { font-size: 10px; color: var(--ink-3); }
-.ws-ext-detail-panel .ws-kv .v { font-size: 13px; font-weight: 600; }
+.ws-ext-detail-panel .ws-kv .v { font-size: 13px; font-weight: 600; word-break: break-all; }
+/* 异常检测卡片列表 */
+.ws-ext-anomaly-list {
+  display: grid;
+  gap: 10px;
+}
+.ws-ext-anomaly-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.ws-ext-anomaly-card .ws-anomaly-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.ws-ext-anomaly-card .ws-anomaly-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+.ws-ext-anomaly-card .ws-anomaly-score {
+  font-size: 12px;
+  color: var(--danger);
+  font-weight: 700;
+}
+.ws-ext-anomaly-card .ws-anomaly-college {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.ws-ext-anomaly-card .ws-anomaly-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.ws-ext-anomaly-card .ws-anomaly-tag {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+.ws-ext-anomaly-card .ws-anomaly-reasons {
+  font-size: 11px;
+  color: var(--ink-3);
+  line-height: 1.5;
+}
+.ws-ext-anomaly-card .ws-anomaly-reasons b {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.ws-ext-accent { color: var(--accent); }
+.ws-ext-pre {
+  white-space: pre-wrap;
+  font-size: 11px;
+  color: var(--ink-2);
+  margin: 0;
+  max-height: 400px;
+  overflow: auto;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: var(--mono, monospace);
+  line-height: 1.6;
+}
 
 @media (max-width: 720px) {
   .ws-ext-grid { grid-template-columns: 1fr; }
