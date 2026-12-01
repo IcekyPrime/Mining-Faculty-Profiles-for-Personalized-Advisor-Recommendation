@@ -22,6 +22,7 @@ def test_tokenize_mixes_cjk_bigrams_and_ascii_words():
     tokens = tokenize("医学图像 AI 实验室")
     assert "医学" in tokens and "图像" in tokens
     assert "ai" in tokens
+    assert tokenize("AI").count("ai") == 1
 
 
 def test_index_prefers_name_match():

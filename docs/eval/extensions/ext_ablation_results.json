@@ -64,8 +64,8 @@
         "query": "操作系统",
         "source": "manual",
         "relevant_count": 8,
-        "ndcg10": 0.7314,
-        "map10": 0.5385,
+        "ndcg10": 0.7277,
+        "map10": 0.5299,
         "hr10": 1.0,
         "p5": 0.6
       },
@@ -226,8 +226,8 @@
         "query": "多智能体系统",
         "source": "keyword",
         "relevant_count": 8,
-        "ndcg10": 0.7277,
-        "map10": 0.5781,
+        "ndcg10": 0.7241,
+        "map10": 0.5694,
         "hr10": 1.0,
         "p5": 0.8
       },
@@ -399,10 +399,10 @@
         "query": "计算机视觉",
         "source": "manual",
         "relevant_count": 8,
-        "ndcg10": 0.6443,
-        "map10": 0.434,
+        "ndcg10": 0.6255,
+        "map10": 0.4028,
         "hr10": 1.0,
-        "p5": 0.6
+        "p5": 0.4
       },
       {
         "query": "操作系统",
@@ -660,8 +660,8 @@
         "query": "机器学习系统",
         "source": "keyword",
         "relevant_count": 6,
-        "ndcg10": 0.9833,
-        "map10": 0.9444,
+        "ndcg10": 0.8922,
+        "map10": 0.8333,
         "hr10": 1.0,
         "p5": 1.0
       },
@@ -1087,8 +1087,8 @@
         "query": "计算机视觉",
         "source": "manual",
         "relevant_count": 8,
-        "ndcg10": 0.6744,
-        "map10": 0.4688,
+        "ndcg10": 0.6013,
+        "map10": 0.4062,
         "hr10": 1.0,
         "p5": 0.6
       },
@@ -1348,8 +1348,8 @@
         "query": "机器学习系统",
         "source": "keyword",
         "relevant_count": 6,
-        "ndcg10": 0.8829,
-        "map10": 0.8056,
+        "ndcg10": 0.876,
+        "map10": 0.7857,
         "hr10": 1.0,
         "p5": 0.8
       },
@@ -1602,10 +1602,10 @@
         "query": "多智能体系统",
         "source": "keyword",
         "relevant_count": 8,
-        "ndcg10": 0.6667,
-        "map10": 0.4621,
+        "ndcg10": 0.6745,
+        "map10": 0.4746,
         "hr10": 1.0,
-        "p5": 0.4
+        "p5": 0.6
       },
       {
         "query": "计算机图形学",
@@ -2462,12 +2462,12 @@
   "summary": {
     "full_hybrid": {
       "ndcg10": {
-        "mean": 0.8834,
-        "std": 0.147
+        "mean": 0.8832,
+        "std": 0.1472
       },
       "map10": {
-        "mean": 0.8234,
-        "std": 0.199
+        "mean": 0.8229,
+        "std": 0.1997
       },
       "hr10": {
         "mean": 1.0,
@@ -2480,20 +2480,20 @@
     },
     "bm25_only": {
       "ndcg10": {
-        "mean": 0.9263,
-        "std": 0.1619
+        "mean": 0.9234,
+        "std": 0.1626
       },
       "map10": {
-        "mean": 0.8933,
-        "std": 0.2189
+        "mean": 0.8895,
+        "std": 0.2207
       },
       "hr10": {
         "mean": 1.0,
         "std": 0.0
       },
       "p5": {
-        "mean": 0.8895,
-        "std": 0.1818
+        "mean": 0.8842,
+        "std": 0.1927
       }
     },
     "topic_only": {
@@ -2516,12 +2516,12 @@
     },
     "hybrid_8_2": {
       "ndcg10": {
-        "mean": 0.9048,
-        "std": 0.1576
+        "mean": 0.9026,
+        "std": 0.1608
       },
       "map10": {
-        "mean": 0.859,
-        "std": 0.2086
+        "mean": 0.8568,
+        "std": 0.212
       },
       "hr10": {
         "mean": 1.0,
@@ -2534,20 +2534,20 @@
     },
     "hybrid_2_8": {
       "ndcg10": {
-        "mean": 0.7307,
+        "mean": 0.7309,
         "std": 0.255
       },
       "map10": {
-        "mean": 0.6353,
-        "std": 0.3034
+        "mean": 0.6356,
+        "std": 0.3033
       },
       "hr10": {
         "mean": 0.9737,
         "std": 0.1601
       },
       "p5": {
-        "mean": 0.6789,
-        "std": 0.2697
+        "mean": 0.6842,
+        "std": 0.2661
       }
     },
     "rule_only": {
@@ -2591,16 +2591,16 @@
     "bm25_only": {
       "ndcg10": {
         "n": 38,
-        "mean_diff": -0.0429,
-        "wilcoxon_p": 0.0061,
-        "ttest_p": 0.0063,
+        "mean_diff": -0.0402,
+        "wilcoxon_p": 0.0067,
+        "ttest_p": 0.008,
         "significant": true
       },
       "map10": {
         "n": 38,
-        "mean_diff": -0.0699,
+        "mean_diff": -0.0666,
         "wilcoxon_p": 0.0011,
-        "ttest_p": 0.001,
+        "ttest_p": 0.0012,
         "significant": true
       },
       "hr10": {
@@ -2612,23 +2612,23 @@
       },
       "p5": {
         "n": 38,
-        "mean_diff": -0.0526,
-        "wilcoxon_p": 0.0065,
-        "ttest_p": 0.0026,
+        "mean_diff": -0.0474,
+        "wilcoxon_p": 0.012,
+        "ttest_p": 0.0106,
         "significant": true
       }
     },
     "topic_only": {
       "ndcg10": {
         "n": 38,
-        "mean_diff": 0.7722,
+        "mean_diff": 0.772,
         "wilcoxon_p": 0.0,
         "ttest_p": 0.0,
         "significant": true
       },
       "map10": {
         "n": 38,
-        "mean_diff": 0.762,
+        "mean_diff": 0.7616,
         "wilcoxon_p": 0.0,
         "ttest_p": 0.0,
         "significant": true
@@ -2651,16 +2651,16 @@
     "hybrid_8_2": {
       "ndcg10": {
         "n": 38,
-        "mean_diff": -0.0213,
-        "wilcoxon_p": 0.0413,
-        "ttest_p": 0.0421,
-        "significant": true
+        "mean_diff": -0.0194,
+        "wilcoxon_p": 0.064,
+        "ttest_p": 0.0709,
+        "significant": false
       },
       "map10": {
         "n": 38,
-        "mean_diff": -0.0356,
-        "wilcoxon_p": 0.011,
-        "ttest_p": 0.0111,
+        "mean_diff": -0.0339,
+        "wilcoxon_p": 0.0131,
+        "ttest_p": 0.0167,
         "significant": true
       },
       "hr10": {
@@ -2681,14 +2681,14 @@
     "hybrid_2_8": {
       "ndcg10": {
         "n": 38,
-        "mean_diff": 0.1528,
+        "mean_diff": 0.1524,
         "wilcoxon_p": 0.0002,
         "ttest_p": 0.0002,
         "significant": true
       },
       "map10": {
         "n": 38,
-        "mean_diff": 0.1881,
+        "mean_diff": 0.1873,
         "wilcoxon_p": 0.0002,
         "ttest_p": 0.0002,
         "significant": true
@@ -2702,23 +2702,23 @@
       },
       "p5": {
         "n": 38,
-        "mean_diff": 0.1579,
-        "wilcoxon_p": 0.0017,
-        "ttest_p": 0.0005,
+        "mean_diff": 0.1526,
+        "wilcoxon_p": 0.002,
+        "ttest_p": 0.0006,
         "significant": true
       }
     },
     "rule_only": {
       "ndcg10": {
         "n": 38,
-        "mean_diff": -0.1043,
+        "mean_diff": -0.1045,
         "wilcoxon_p": 0.0,
         "ttest_p": 0.0,
         "significant": true
       },
       "map10": {
         "n": 38,
-        "mean_diff": -0.1569,
+        "mean_diff": -0.1573,
         "wilcoxon_p": 0.0,
         "ttest_p": 0.0,
         "significant": true
@@ -2741,14 +2741,14 @@
     "random": {
       "ndcg10": {
         "n": 38,
-        "mean_diff": 0.8699,
+        "mean_diff": 0.8697,
         "wilcoxon_p": 0.0,
         "ttest_p": 0.0,
         "significant": true
       },
       "map10": {
         "n": 38,
-        "mean_diff": 0.819,
+        "mean_diff": 0.8185,
         "wilcoxon_p": 0.0,
         "ttest_p": 0.0,
         "significant": true

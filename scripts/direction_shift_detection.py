@@ -66,43 +66,24 @@ def build_year_series(papers: list[dict]) -> dict[int, dict[int, int]]:
 
 # ── 变点检测 ──────────────────────────────────────────────────────────────
 def _binary_segmentation(values: list[float], max_segments: int = 3,
-                         min_seg_len: int = 2) -> list[int]:
-    """二分分割变点检测（PELT 的 fallback）。
-
-    用均值偏移的 F 检验（简化版）找最显著的分界点，递归分割。
-    返回变点位置列表（索引）。
-    """
+                         min_seg_len: int = 2, alpha: float = 0.05) -> list[int]:
+    """二分分割 + 两组 ANOVA F 检验；候选切点采用 Bonferroni 校正。"""
     if len(values) < min_seg_len * 2:
         return []
-
-    def f_stat(i: int) -> float:
-        """位置 i 处的简化 F 统计量：左右均值差 / 合并标准差。"""
-        left = values[:i]
-        right = values[i:]
-        if len(left) < min_seg_len or len(right) < min_seg_len:
-            return 0.0
-        ml = sum(left) / len(left)
-        mr = sum(right) / len(right)
-        vl = sum((x - ml) ** 2 for x in left) / max(len(left) - 1, 1)
-        vr = sum((x - mr) ** 2 for x in right) / max(len(right) - 1, 1)
-        pooled = (vl * (len(left) - 1) + vr * (len(right) - 1)) / (len(left) + len(right) - 2)
-        if pooled < 1e-12:
-            return 0.0
-        return (ml - mr) ** 2 / pooled
 
     changepoints: list[int] = []
 
     def _segment(start: int, end: int):
-        if end - start < min_seg_len * 2:
+        if end - start < min_seg_len * 2 or len(changepoints) >= max_segments - 1:
             return
-        best_pos, best_stat = -1, 0.0
-        for i in range(start + min_seg_len, end - min_seg_len + 1):
-            s = f_stat_relative(values, start, i, end)
-            if s > best_stat:
-                best_stat = s
-                best_pos = i
-        # 阈值：均值差 > 1 个合并标准差
-        if best_stat > 1.0 and len(changepoints) < max_segments - 1:
+        candidates = list(range(start + min_seg_len, end - min_seg_len + 1))
+        best_pos, best_p = -1, 1.0
+        for cut in candidates:
+            _, p_value = f_stat_relative(values, start, cut, end)
+            if p_value < best_p:
+                best_p = p_value
+                best_pos = cut
+        if best_pos >= 0 and best_p < alpha / max(len(candidates), 1):
             changepoints.append(best_pos)
             _segment(start, best_pos)
             _segment(best_pos, end)
@@ -111,20 +92,26 @@ def _binary_segmentation(values: list[float], max_segments: int = 3,
     return sorted(changepoints)
 
 
-def f_stat_relative(values: list[float], start: int, cut: int, end: int) -> float:
-    """计算 [start, end) 内位置 cut 处的 F 统计量。"""
+def f_stat_relative(values: list[float], start: int, cut: int, end: int) -> tuple[float, float]:
+    """单因素两组 ANOVA：返回 (F 值, p 值)，cut 是右段首个样本。"""
+    from scipy.stats import f as f_distribution
+
     left = values[start:cut]
     right = values[cut:end]
-    if len(left) < 2 or len(right) < 2:
-        return 0.0
-    ml = sum(left) / len(left)
-    mr = sum(right) / len(right)
-    vl = sum((x - ml) ** 2 for x in left) / max(len(left) - 1, 1)
-    vr = sum((x - mr) ** 2 for x in right) / max(len(right) - 1, 1)
-    pooled = (vl * (len(left) - 1) + vr * (len(right) - 1)) / (len(left) + len(right) - 2)
-    if pooled < 1e-12:
-        return 0.0
-    return (ml - mr) ** 2 / pooled
+    nl, nr = len(left), len(right)
+    if nl < 2 or nr < 2:
+        return 0.0, 1.0
+    ml = sum(left) / nl
+    mr = sum(right) / nr
+    total_mean = sum(left + right) / (nl + nr)
+    ss_between = nl * (ml - total_mean) ** 2 + nr * (mr - total_mean) ** 2
+    ss_within = sum((x - ml) ** 2 for x in left) + sum((x - mr) ** 2 for x in right)
+    if ss_within < 1e-12:
+        if ss_between < 1e-12:
+            return 0.0, 1.0
+        return float("inf"), 0.0
+    f_value = ss_between / (ss_within / (nl + nr - 2))
+    return float(f_value), float(f_distribution.sf(f_value, 1, nl + nr - 2))
 
 
 def detect_changepoints(series: list[float]) -> list[int]:
@@ -385,7 +372,7 @@ def main():
         result["params"]["method_used"] = "ruptures.PELT (rbf, penalty=bic)"
     except ImportError:
         result["params"]["ruptures_available"] = False
-        result["params"]["method_used"] = "Binary Segmentation (F-test fallback)"
+        result["params"]["method_used"] = "Binary Segmentation (ANOVA F-test + Bonferroni)"
 
     out_json = OUT_DIR / "direction_shift.json"
     out_json.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -406,14 +393,14 @@ def main():
     if result["params"]["ruptures_available"]:
         lines.append("算法：ruptures.PELT（RBF 核，BIC 惩罚）。")
     else:
-        lines.append("算法：二分分割 + 均值偏移 F 检验（ruptures 未安装的 fallback）。")
+        lines.append("算法：二分分割 + 两组 ANOVA F 检验 + Bonferroni 多重比较校正（ruptures 未安装的 fallback）。")
 
     lines += [
         "",
         "### 1.2 研究方向文本漂移",
         "",
         "将论文标题分词（中文 bigram + 英文词），按年份中位数分为早期/近期两组，"
-        "计算 TF-IDF 向量的余弦距离。距离 > 0.6 为显著漂移，> 0.3 中度，> 0.1 轻微。",
+        "计算 TF-IDF 向量的余弦距离。距离 > 0.85 为显著漂移，> 0.7 中度，> 0.5 轻微。",
         "",
         "## 2. 变点检测统计",
         "",

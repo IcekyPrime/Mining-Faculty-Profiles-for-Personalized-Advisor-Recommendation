@@ -108,15 +108,13 @@ def build_authors_graph(conn, pinyin_index):
                 groups.append(ids)
         if not groups:
             continue
-        matched = set().union(*groups)
+        # 任何作者名命中多位教师都属于歧义，只允许唯一命中的作者参与建边。
+        matched = {next(iter(group)) for group in groups if len(group) == 1}
         tid = row["teacher_id"]
         matched.discard(tid)
         teachers.update(matched)
         teachers.add(tid)
         for other in matched:
-            # 同名作者无法区分时，不连边
-            if any(tid in group and other in group for group in groups):
-                continue
             a, b = (tid, other) if tid < other else (other, tid)
             edges[(a, b)] = edges.get((a, b), 0) + 1
     return edges, len(teachers), papers_n
@@ -195,12 +193,10 @@ def build_author_graph(pinyin_index, conn, subdir, papers_key):
         for paper in papers:
             groups = [pinyin_index[norm(a)] for a in paper.get('authors') or []
                       if norm(a) in pinyin_index]
-            matched = set().union(*groups) if groups else set()
+            # 同名/同音作者命中多个 ID 时不建立任何猜测性合作边。
+            matched = {next(iter(group)) for group in groups if len(group) == 1}
             matched.discard(tid)
             for other in matched:
-                # 同一英文姓名对应多位教师（同音）时无法区分，不连边
-                if any(tid in group and other in group for group in groups):
-                    continue
                 edge = (tid, other) if tid < other else (other, tid)
                 edges[edge] = edges.get(edge, 0) + 1
     return edges, teachers, papers_n

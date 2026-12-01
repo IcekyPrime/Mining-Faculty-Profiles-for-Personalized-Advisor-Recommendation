@@ -9,8 +9,8 @@ DB = os.environ.get('MENTOR_DB_PATH') or os.path.join(ROOT, 'data', 'db', 'mento
 EXP = os.path.join(ROOT, 'data', 'exports')
 
 N_HASH = 100      # MinHash 签名长度
-BANDS = 20        # LSH 带数
-ROWS = N_HASH // BANDS  # 每带行数
+BANDS = 50        # 每带 2 行，提高 Jaccard≈0.25 候选的召回率
+ROWS = N_HASH // BANDS
 
 
 def hash_family(i):

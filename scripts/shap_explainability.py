@@ -57,7 +57,7 @@ def load_or_train_model(X, y, query_meta):
     """加载已训练模型，若不存在则直接训练（避免沙箱写入限制）。"""
     if MODEL_PATH.exists():
         try:
-            model = lgb.Booster(model_file=str(MODEL_PATH))
+            model = lgb.Booster(model_str=MODEL_PATH.read_text(encoding="utf-8"))
             return model
         except Exception:
             pass
@@ -132,10 +132,12 @@ def build_full_explanation_matrix(queries, records, index, global_stats):
             continue
         q_tokens = set(tokenize(query_text))
         bm25_scores = index.scores(query_text)
-        # 对全部教师建立排名（未命中者排在末尾）
-        tids = [r["item"]["id"] for r in records]
-        ranked = sorted(tids, key=lambda t: -float(bm25_scores.get(t, 0.0)))
-        bm25_rank = {tid: i for i, tid in enumerate(ranked, start=1)}
+        # 只有 BM25 实际命中的教师才有排名；未命中者的 rank_inv 必须为 0。
+        ranked = sorted(
+            ((tid, float(score)) for tid, score in bm25_scores.items() if score > 0),
+            key=lambda pair: -pair[1],
+        )
+        bm25_rank = {tid: i for i, (tid, _) in enumerate(ranked, start=1)}
         for rec in records:
             feats = extract_features(query_text, rec, bm25_scores, bm25_rank, q_tokens, global_stats)
             X_flat.append(feats)

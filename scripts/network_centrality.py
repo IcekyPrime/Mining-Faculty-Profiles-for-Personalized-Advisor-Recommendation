@@ -46,6 +46,10 @@ def load_graph():
                 G[src][dst]["weight"] += weight
             else:
                 G.add_edge(src, dst, weight=weight)
+    # 保留无合作边教师，避免中心性结果静默漏掉零度节点。
+    conn = sqlite3.connect(DB_PATH)
+    G.add_nodes_from(row[0] for row in conn.execute("SELECT id FROM teachers"))
+    conn.close()
     return G
 
 
@@ -115,9 +119,9 @@ def save_results(G, centrality, bridges, node_community, n_communities, names):
                 "pagerank": round(centrality["pagerank"][nid], 4),
                 "closeness": round(centrality["closeness"][nid], 4),
                 "community": int(node_community.get(nid, -1)),
-                "bridge_communities": next(
-                    (n_comm for bid, _, n_comm in bridges if bid == nid), 0
-                ),
+                "bridge_communities": len({
+                    node_community.get(nb, -1) for nb in G.neighbors(nid)
+                }),
             }
             for nid in sorted(G.nodes())
         ],

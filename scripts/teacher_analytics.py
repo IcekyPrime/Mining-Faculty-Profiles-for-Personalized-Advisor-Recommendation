@@ -303,11 +303,12 @@ def run_anomaly_detection():
             f"| {int(f['honor_count'])} | {a['score']} | {reason} |"
         )
     lines.append("")
-    lines.append("## 特征贡献分析\n")
+    lines.append("## 极端特征出现率\n")
     lines.append(
-        "统计：在全部异常样本中，某特征 |z-score|>2 **且** 位列该样本 top-3 极端特征的占比。\n"
+        "统计：在全部异常样本中，某特征 |z-score|>2 **且** 位列该样本 top-3 极端特征的占比。"
+        "这是原始特征的描述统计，不是 IsolationForest 的 SHAP 或特征贡献。\n"
     )
-    lines.append("| 特征 | 贡献占比 |")
+    lines.append("| 特征 | 极端出现率 |")
     lines.append("|------|----------|")
     for f in sorted(contribution_frac, key=lambda k: -contribution_frac[k]):
         lines.append(f"| `{f}` | {contribution_frac[f]:.2%} |")
@@ -361,7 +362,7 @@ def run_anomaly_detection():
             f"papers={int(f['paper_count'])} cites={int(f['citation_count'])} "
             f"h={int(f['h_index'])} score={a['score']} | {a['reasons'][0]}"
         )
-    print("特征贡献 Top-5：")
+    print("极端特征出现率 Top-5：")
     for f in sorted(contribution_frac, key=lambda k: -contribution_frac[k])[:5]:
         print(f"  {f}: {contribution_frac[f]:.2%}")
 
@@ -698,10 +699,8 @@ def normalize_td(vals: np.ndarray) -> np.ndarray:
 
 
 def rank_array(values: np.ndarray) -> np.ndarray:
-    order = np.argsort(-values, kind="stable")
-    ranks = np.empty_like(order)
-    ranks[order] = np.arange(1, len(values) + 1)
-    return ranks
+    """降序平均秩：并列值共享名次，避免按输入顺序制造排名变化。"""
+    return sps.rankdata(-values, method="average")
 
 
 def kendall_tau(a, b) -> float:
@@ -744,10 +743,10 @@ def run_time_decay():
         a["raw"] += cites
         a["total_cites"] += cites
         if year is not None:
-            if year >= CURRENT_YEAR - 5:
+            if year >= CURRENT_YEAR - 4:
                 a["recent_5y"] += 1
                 a["recent_5y_cites"] += cites
-            if year >= CURRENT_YEAR - 3:
+            if year >= CURRENT_YEAR - 2:
                 a["recent_3y"] += 1
             for hl in HALF_LIVES:
                 a["decayed"][hl] += cites * decay_weight(year, hl)
@@ -811,9 +810,9 @@ def run_time_decay():
             "recent_5y": int(recent5[i]),
             "recent_3y": int(recent3[i]),
             "recency_ratio": float(recency_ratio[i]),
-            "raw_rank": int(raw_ranks[i]),
-            "decayed_rank_hl5": int(decayed_ranks[5][i]),
-            "rank_change": int(rank_change_hl5[i]),
+            "raw_rank": float(raw_ranks[i]),
+            "decayed_rank_hl5": float(decayed_ranks[5][i]),
+            "rank_change": float(rank_change_hl5[i]),
         }
     dump_json(scores_out, "ext_time_decay_scores.json")
     lines = []

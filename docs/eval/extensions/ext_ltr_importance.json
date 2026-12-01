@@ -1,22 +1,18 @@
 [
   [
     "bm25_score",
-    5
-  ],
-  [
-    "token_overlap_kw",
-    4
+    6
   ],
   [
     "citation_norm",
-    4
+    3
   ],
   [
-    "h_index_norm",
+    "token_overlap_kw",
     2
   ],
   [
-    "paper_count_norm",
+    "teaching_norm",
     2
   ],
   [
@@ -24,15 +20,23 @@
     1
   ],
   [
-    "token_overlap_institute",
+    "h_index_norm",
     1
   ],
   [
-    "honor_count",
+    "paper_count_norm",
+    1
+  ],
+  [
+    "processing_score_norm",
     1
   ],
   [
     "bm25_rank_inv",
+    0
+  ],
+  [
+    "token_overlap_institute",
     0
   ],
   [
@@ -44,15 +48,11 @@
     0
   ],
   [
-    "processing_score_norm",
-    0
-  ],
-  [
-    "teaching_norm",
-    0
-  ],
-  [
     "is_phd_advisor",
+    0
+  ],
+  [
+    "honor_count",
     0
   ]
 ]

@@ -12,132 +12,132 @@ SHAP（SHapley Additive exPlanations）基于合作博弈论中的 Shapley 值�
 
 ## 全局特征重要性
 
-基线值 E[f(x)] = -6.2067
+基线值 E[f(x)] = -0.0633
 样本数：1514（查询 × 候选教师）
 
 | 排名 | 特征 | Mean |SHAP| | 含义 |
 |------|------|-------------|------|
-| 1 | token_overlap | 3.4723 | 查询与教师方向的词重叠率 |
-| 2 | bm25_score | 0.9137 | BM25F 检索分数 |
-| 3 | bm25_rank_inv | 0.9088 | BM25 排名倒数（排名越靠前越高） |
-| 4 | citation_norm | 0.4707 | 引用量归一化 |
-| 5 | paper_count_norm | 0.3749 | 论文数归一化 |
-| 6 | h_index_norm | 0.2705 | H 指数归一化 |
-| 7 | token_overlap_kw | 0.2293 | 查询与教师关键词的词重叠率 |
-| 8 | teaching_norm | 0.2018 | 教学评分归一化 |
-| 9 | honor_count | 0.1576 | 荣誉数量 |
-| 10 | processing_score_norm | 0.1195 | 综合评分归一化 |
-| 11 | token_overlap_institute | 0.0421 | 查询与教师研究所的词重叠率 |
-| 12 | is_phd_advisor | 0.0328 | 是否博导 |
-| 13 | title_match | 0.0 | 职称匹配度 |
-| 14 | name_match | 0.0 | 姓名/拼音匹配度 |
+| 1 | token_overlap | 0.0657 | 查询与教师方向的词重叠率 |
+| 2 | token_overlap_kw | 0.0032 | 查询与教师关键词的词重叠率 |
+| 3 | bm25_score | 0.0023 | BM25F 检索分数 |
+| 4 | h_index_norm | 0.0016 | H 指数归一化 |
+| 5 | citation_norm | 0.0014 | 引用量归一化 |
+| 6 | teaching_norm | 0.0009 | 教学评分归一化 |
+| 7 | paper_count_norm | 0.0007 | 论文数归一化 |
+| 8 | processing_score_norm | 0.0 | 综合评分归一化 |
+| 9 | bm25_rank_inv | 0.0 | BM25 排名倒数（排名越靠前越高） |
+| 10 | token_overlap_institute | 0.0 | 查询与教师研究所的词重叠率 |
+| 11 | title_match | 0.0 | 职称匹配度 |
+| 12 | name_match | 0.0 | 姓名/拼音匹配度 |
+| 13 | is_phd_advisor | 0.0 | 是否博导 |
+| 14 | honor_count | 0.0 | 荣誉数量 |
 
 ## 局部解释（Top-5 查询）
 
 ### 查询：计算机视觉
 推荐教师 ID：166
-预测分：6.6859（基线 -6.2067）
+预测分：0.1（基线 -0.0633）
 
 | 特征 | SHAP 值 | 方向 |
 |------|---------|------|
-| token_overlap | 7.5366 | ↑ 提升 |
-| bm25_score | 1.9628 | ↑ 提升 |
-| bm25_rank_inv | 1.6299 | ↑ 提升 |
-| h_index_norm | 0.762 | ↑ 提升 |
-| citation_norm | 0.639 | ↑ 提升 |
-| paper_count_norm | 0.5204 | ↑ 提升 |
-| teaching_norm | -0.3926 | ↓ 降低 |
-| is_phd_advisor | 0.2145 | ↑ 提升 |
-| honor_count | 0.1681 | ↑ 提升 |
-| token_overlap_kw | -0.1609 | ↓ 降低 |
-| processing_score_norm | 0.0343 | ↑ 提升 |
-| token_overlap_institute | -0.0216 | ↓ 降低 |
+| token_overlap | 0.1523 | ↑ 提升 |
+| citation_norm | 0.0063 | ↑ 提升 |
+| h_index_norm | 0.0033 | ↑ 提升 |
+| token_overlap_kw | -0.0025 | ↓ 降低 |
+| teaching_norm | 0.0016 | ↑ 提升 |
+| paper_count_norm | 0.0015 | ↑ 提升 |
+| bm25_score | 0.0008 | ↑ 提升 |
+| bm25_rank_inv | 0.0 | ↓ 降低 |
+| token_overlap_institute | 0.0 | ↓ 降低 |
 | title_match | 0.0 | ↓ 降低 |
 | name_match | 0.0 | ↓ 降低 |
+| processing_score_norm | 0.0 | ↓ 降低 |
+| is_phd_advisor | 0.0 | ↓ 降低 |
+| honor_count | 0.0 | ↓ 降低 |
 
 ### 查询：操作系统
 推荐教师 ID：8
-预测分：9.3091（基线 -6.2067）
+预测分：0.1（基线 -0.0633）
 
 | 特征 | SHAP 值 | 方向 |
 |------|---------|------|
-| token_overlap | 7.989 | ↑ 提升 |
-| bm25_score | 2.1171 | ↑ 提升 |
-| bm25_rank_inv | 1.772 | ↑ 提升 |
-| h_index_norm | 1.0395 | ↑ 提升 |
-| teaching_norm | 0.955 | ↑ 提升 |
-| citation_norm | 0.8974 | ↑ 提升 |
-| paper_count_norm | 0.7697 | ↑ 提升 |
-| token_overlap_kw | -0.2689 | ↓ 降低 |
-| is_phd_advisor | 0.1652 | ↑ 提升 |
-| honor_count | -0.1122 | ↓ 降低 |
-| token_overlap_institute | 0.0972 | ↑ 提升 |
-| processing_score_norm | 0.0948 | ↑ 提升 |
+| token_overlap | 0.1501 | ↑ 提升 |
+| h_index_norm | 0.0097 | ↑ 提升 |
+| citation_norm | 0.0071 | ↑ 提升 |
+| token_overlap_kw | -0.0038 | ↓ 降低 |
+| teaching_norm | -0.0019 | ↓ 降低 |
+| paper_count_norm | 0.0014 | ↑ 提升 |
+| bm25_score | 0.0008 | ↑ 提升 |
+| bm25_rank_inv | 0.0 | ↓ 降低 |
+| token_overlap_institute | 0.0 | ↓ 降低 |
 | title_match | 0.0 | ↓ 降低 |
 | name_match | 0.0 | ↓ 降低 |
+| processing_score_norm | 0.0 | ↓ 降低 |
+| is_phd_advisor | 0.0 | ↓ 降低 |
+| honor_count | 0.0 | ↓ 降低 |
 
 ### 查询：强化学习
 推荐教师 ID：28
-预测分：5.367（基线 -6.2067）
+预测分：-0.0039（基线 -0.0633）
 
 | 特征 | SHAP 值 | 方向 |
 |------|---------|------|
-| token_overlap | 6.9224 | ↑ 提升 |
-| bm25_rank_inv | 1.956 | ↑ 提升 |
-| bm25_score | 1.8946 | ↑ 提升 |
-| teaching_norm | 0.6286 | ↑ 提升 |
-| token_overlap_kw | -0.4453 | ↓ 降低 |
-| paper_count_norm | -0.4249 | ↓ 降低 |
-| h_index_norm | 0.3777 | ↑ 提升 |
-| is_phd_advisor | 0.2908 | ↑ 提升 |
-| honor_count | 0.2621 | ↑ 提升 |
-| processing_score_norm | 0.1889 | ↑ 提升 |
-| token_overlap_institute | -0.0791 | ↓ 降低 |
-| citation_norm | 0.0019 | ↑ 提升 |
+| token_overlap | 0.1239 | ↑ 提升 |
+| token_overlap_kw | -0.022 | ↓ 降低 |
+| paper_count_norm | -0.018 | ↓ 降低 |
+| citation_norm | -0.0167 | ↓ 降低 |
+| bm25_score | -0.0079 | ↓ 降低 |
+| teaching_norm | 0.0015 | ↑ 提升 |
+| h_index_norm | -0.0014 | ↓ 降低 |
+| bm25_rank_inv | 0.0 | ↓ 降低 |
+| token_overlap_institute | 0.0 | ↓ 降低 |
 | title_match | 0.0 | ↓ 降低 |
 | name_match | 0.0 | ↓ 降低 |
+| processing_score_norm | 0.0 | ↓ 降低 |
+| is_phd_advisor | 0.0 | ↓ 降低 |
+| honor_count | 0.0 | ↓ 降低 |
 
 ### 查询：自然语言处理
 推荐教师 ID：99
-预测分：6.3782（基线 -6.2067）
+预测分：0.1（基线 -0.0633）
 
 | 特征 | SHAP 值 | 方向 |
 |------|---------|------|
-| token_overlap | 7.1503 | ↑ 提升 |
-| bm25_score | 2.409 | ↑ 提升 |
-| bm25_rank_inv | 1.9161 | ↑ 提升 |
-| paper_count_norm | -0.6194 | ↓ 降低 |
-| teaching_norm | 0.5447 | ↑ 提升 |
-| h_index_norm | 0.4658 | ↑ 提升 |
-| token_overlap_kw | 0.3231 | ↑ 提升 |
-| honor_count | 0.2403 | ↑ 提升 |
-| citation_norm | 0.1967 | ↑ 提升 |
-| token_overlap_institute | -0.0527 | ↓ 降低 |
-| processing_score_norm | 0.0524 | ↑ 提升 |
-| is_phd_advisor | -0.0416 | ↓ 降低 |
+| token_overlap | 0.1472 | ↑ 提升 |
+| citation_norm | 0.018 | ↑ 提升 |
+| h_index_norm | 0.0093 | ↑ 提升 |
+| token_overlap_kw | -0.0057 | ↓ 降低 |
+| paper_count_norm | -0.0036 | ↓ 降低 |
+| teaching_norm | -0.0016 | ↓ 降低 |
+| bm25_score | -0.0002 | ↓ 降低 |
+| bm25_rank_inv | 0.0 | ↓ 降低 |
+| token_overlap_institute | 0.0 | ↓ 降低 |
 | title_match | 0.0 | ↓ 降低 |
 | name_match | 0.0 | ↓ 降低 |
+| processing_score_norm | 0.0 | ↓ 降低 |
+| is_phd_advisor | 0.0 | ↓ 降低 |
+| honor_count | 0.0 | ↓ 降低 |
 
 ### 查询：芯片设计
-推荐教师 ID：39
-预测分：7.4924（基线 -6.2067）
+推荐教师 ID：730
+预测分：0.1（基线 -0.0633）
 
 | 特征 | SHAP 值 | 方向 |
 |------|---------|------|
-| token_overlap | 7.5028 | ↑ 提升 |
-| bm25_score | 2.707 | ↑ 提升 |
-| bm25_rank_inv | 1.664 | ↑ 提升 |
-| h_index_norm | 0.9088 | ↑ 提升 |
-| citation_norm | 0.7134 | ↑ 提升 |
-| paper_count_norm | 0.4433 | ↑ 提升 |
-| teaching_norm | 0.3427 | ↑ 提升 |
-| token_overlap_kw | -0.2937 | ↓ 降低 |
-| honor_count | -0.2223 | ↓ 降低 |
-| is_phd_advisor | -0.0683 | ↓ 降低 |
-| processing_score_norm | 0.0116 | ↑ 提升 |
-| token_overlap_institute | -0.0103 | ↓ 降低 |
+| token_overlap | 0.1517 | ↑ 提升 |
+| bm25_score | 0.0033 | ↑ 提升 |
+| citation_norm | 0.0033 | ↑ 提升 |
+| h_index_norm | 0.0032 | ↑ 提升 |
+| token_overlap_kw | -0.0028 | ↓ 降低 |
+| teaching_norm | 0.0028 | ↑ 提升 |
+| paper_count_norm | 0.0019 | ↑ 提升 |
+| bm25_rank_inv | 0.0 | ↓ 降低 |
+| token_overlap_institute | 0.0 | ↓ 降低 |
 | title_match | 0.0 | ↓ 降低 |
 | name_match | 0.0 | ↓ 降低 |
+| processing_score_norm | 0.0 | ↓ 降低 |
+| is_phd_advisor | 0.0 | ↓ 降低 |
+| honor_count | 0.0 | ↓ 降低 |
 
 ## 可视化
 

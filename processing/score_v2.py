@@ -23,7 +23,7 @@ import json
 import os
 import re
 import sqlite3
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = os.environ.get('MENTOR_DB_PATH') or os.path.join(ROOT, 'data', 'db', 'mentor.db')
@@ -128,7 +128,7 @@ def honor_points(honors_json, current_year=None):
 
 
 def percentile_ranker(values):
-    """返回 (排序后的序列, 映射函数)：pct = 小于等于该值的样本占比 × 100。"""
+    """返回平均秩百分位：并列值共享秩，最小值 0、最大值 100。"""
     known = sorted(v for v in values if v is not None)
     if not known:
         return known, lambda _v: None
@@ -136,7 +136,12 @@ def percentile_ranker(values):
     def rank(value):
         if value is None:
             return None
-        return round(bisect_right(known, value) / len(known) * 100, 1)
+        if len(known) == 1:
+            return 50.0
+        left = bisect_left(known, value)
+        right = bisect_right(known, value)
+        midrank = (left + right - 1) / 2
+        return round(midrank / (len(known) - 1) * 100, 1)
 
     return known, rank
 

@@ -253,8 +253,8 @@ def extract_features(
     institute = item.get("institute") or ""
 
     token_overlap = _overlap(directions)
-    token_overlap_kw = _overlap(keywords_text) / max(1, len(q_tokens)) if q_tokens else 0.0
-    token_overlap_institute = _overlap(institute) / max(1, len(q_tokens)) if q_tokens else 0.0
+    token_overlap_kw = _overlap(keywords_text)
+    token_overlap_institute = _overlap(institute)
 
     # --- 标题 / 姓名匹配 ---
     title_lower = (item.get("title") or "").lower()
@@ -461,15 +461,19 @@ def run_ltr():
     random.seed(RANDOM_STATE)
     random.shuffle(all_idx)
 
-    n_train = max(1, int(n_queries * TRAIN_RATIO))
-    train_query_idx = all_idx[:n_train]
-    test_query_idx = all_idx[n_train:]
-
-    use_all_for_train = len(test_query_idx) < 2
-    if use_all_for_train:
-        print(f"  [note] 测试集仅 {len(test_query_idx)} 条查询（<2），使用全部查询训练")
-        train_query_idx = list(range(n_queries))
-        test_query_idx = list(range(n_queries))
+    # 测试集只用于最终评估；从训练侧再切验证集供 early stopping。
+    n_train_val = max(1, int(n_queries * TRAIN_RATIO))
+    train_val_idx = all_idx[:n_train_val]
+    test_query_idx = all_idx[n_train_val:]
+    if len(test_query_idx) >= 2 and len(train_val_idx) >= 4:
+        n_validation = max(1, int(len(train_val_idx) * 0.2))
+        validation_query_idx = train_val_idx[-n_validation:]
+        train_query_idx = train_val_idx[:-n_validation]
+    else:
+        print("  [note] 查询数不足，仅训练模型，不报告独立测试指标")
+        train_query_idx = all_idx
+        validation_query_idx = []
+        test_query_idx = []
 
     def _flatten(query_idx_list):
         """将查询索引列表展平为 (样本索引列表, 组大小列表)。"""
@@ -482,15 +486,16 @@ def run_ltr():
         return sample_idx, groups
 
     train_samples, train_groups = _flatten(train_query_idx)
+    validation_samples, validation_groups = _flatten(validation_query_idx)
     test_samples, test_groups = _flatten(test_query_idx)
 
     X_train = X[train_samples]
     y_train = y[train_samples]
-    X_test = X[test_samples] if test_samples else X_train
-    y_test = y[test_samples] if test_samples else y_train
-    eval_groups = test_groups if test_samples else train_groups
+    X_test = X[test_samples]
+    y_test = y[test_samples]
 
     print(f"  训练: {len(train_samples)} 样本 / {len(train_groups)} 查询")
+    print(f"  验证: {len(validation_samples)} 样本 / {len(validation_groups)} 查询")
     print(f"  测试: {len(test_samples)} 样本 / {len(test_groups)} 查询")
 
     # 6. 训练 LambdaMART
@@ -508,14 +513,16 @@ def run_ltr():
         random_state=RANDOM_STATE,
         verbose=-1,
     )
-    model.fit(
-        X_train,
-        y_train,
-        group=train_groups,
-        eval_set=[(X_test, y_test)],
-        eval_group=[eval_groups],
-        callbacks=[lgb.early_stopping(stopping_rounds=20, verbose=False)],
-    )
+    fit_kwargs = {}
+    if validation_query_idx:
+        X_validation = X[validation_samples]
+        y_validation = y[validation_samples]
+        fit_kwargs = {
+            "eval_set": [(X_validation, y_validation)],
+            "eval_group": [validation_groups],
+            "callbacks": [lgb.early_stopping(stopping_rounds=20, verbose=False)],
+        }
+    model.fit(X_train, y_train, group=train_groups, **fit_kwargs)
     best_iter = model.best_iteration_ if model.best_iteration_ > 0 else model.n_estimators_
     print(f"  最佳迭代: {best_iter}")
 
@@ -606,7 +613,8 @@ def run_ltr():
         "# LambdaMART 学习排序报告",
         "",
         "## 实验设置",
-        f"- 查询数量: {len(queries)}（训练 {n_train} / 测试 {n_queries - n_train}）",
+        f"- 查询数量: {len(queries)}（训练 {len(train_query_idx)} / 验证 {len(validation_query_idx)} / 测试 {len(test_query_idx)}）",
+        "- 划分方式: 按查询随机划分；验证集用于 early stopping，测试集只用于最终评估。",
         f"- 候选集: 每条查询 BM25 top-{CANDIDATE_TOP_K}",
         f"- 总样本数: {n_samples}",
         f"- 特征维度: {len(FEATURE_NAMES)}",
@@ -659,8 +667,8 @@ def run_ltr():
     ]
     if delta_avg > 0:
         report_lines.append(
-            "LambdaMART 通过融合 BM25 分数与学术指标（h-index、引用数、论文数等），"
-            "在学术相关度排序上有一定提升，说明教师学术影响力特征对检索排序有正向贡献。"
+            "LambdaMART 在当前独立测试查询上取得了一定提升；但样本量较小，且部分标签由规则自动生成，"
+            "结果只说明当前数据集上的排序差异，不构成学术特征普遍有效的证据。"
         )
     elif delta_avg < 0:
         report_lines.append(
@@ -672,20 +680,21 @@ def run_ltr():
 
     dump_md("\n".join(report_lines), "ext_ltr_report.md")
 
-    # 最后保存模型（LightGBM C API 写文件，沙箱可能阻止，已 try 保护）
+    # 通过 Python 写文本，避免 LightGBM C API 无法处理含中文的 Windows 路径。
     model_path = OUT_DIR / "ltr_model.txt"
     model_path.parent.mkdir(parents=True, exist_ok=True)
     try:
-        model.booster_.save_model(str(model_path))
+        model_text = model.booster_.model_to_string(num_iteration=best_iter)
+        model_path.write_text(model_text, encoding="utf-8")
         print(f"  -> 模型已保存: {model_path.relative_to(ROOT)}")
     except Exception as e:
-        print(f"  [warn] 模型保存失败（沙箱写入限制）: {e}")
+        print(f"  [warn] 模型保存失败: {e}")
 
     print("\n[done] 全部完成")
 
 
 # ===========================================================================
-# 学生画像 → 个性化导师推荐（基于内容的协同过滤）
+# 学生画像 → 个性化导师推荐（基于内容过滤）
 # ===========================================================================
 
 # ---------------------------------------------------------------------------
@@ -980,7 +989,7 @@ def build_report(demo_results: list[dict], all_metrics: list[dict]) -> str:
     lines.append("**评分组成：**\n")
     lines.append("| 维度 | 来源 | 说明 |")
     lines.append("|---|---|---|")
-    lines.append("| 研究匹配 | `research_directions` + `keywords` 与学生兴趣 token 的 Jaccard | 值域 [0, 1]，越大表示方向越贴合 |")
+    lines.append("| 研究匹配 | 学生兴趣 token 在 `research_directions` + `keywords` 中的覆盖率 | 值域 [0, 1]，越大表示方向越贴合 |")
     lines.append("| 学术能力 | `processing.score`（min-max 归一化） | 论文数、引用数、h 指数、荣誉的综合评分 |")
     lines.append("| 教学口碑 | `processing.teaching_score`（min-max 归一化） | 选课社区课程评分 |")
     lines.append("")
@@ -1013,7 +1022,7 @@ def build_report(demo_results: list[dict], all_metrics: list[dict]) -> str:
     )
     lines.append(
         "1. **研究匹配权重（w_research）**：当学生兴趣方向明确（如 CV、芯片），"
-        "提高 w_research 能让方向高度吻合的教师排名上升；但 Jaccard 分母是学生 token 数，"
+        "提高 w_research 能让方向高度吻合的教师排名上升；但兴趣词覆盖率的分母是学生 token 数，"
         "如果兴趣描述过于宽泛（如只写'智能'），几乎所有教师都会拿到较高分，区分度下降。\n"
     )
     lines.append(

@@ -63,8 +63,9 @@ def tokenize(text: str) -> list[str]:
     tokens = mining_terms(text)
     for run in CJK_RUN.findall(text):
         tokens.extend(run[i:i + 2] for i in range(len(run) - 1))
+    # mining_terms 已包含英文；只补回被其过滤的纯数字，避免英文重复计数。
     for word in ASCII_WORD.findall(text):
-        if len(word) >= 2:
+        if len(word) >= 2 and word.isdigit():
             tokens.append(word)
     return tokens
 

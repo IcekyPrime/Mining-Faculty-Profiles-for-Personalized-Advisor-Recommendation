@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""冷启动：基于合作网络的 PageRank 传播。
+"""冷启动：基于合作网络的加权邻居传播。
 
 问题：
 - 新入职教师或数据不全的教师缺少足够的论文/课程/荣誉数据，
@@ -11,7 +11,7 @@
 2. 对每位冷启动教师，从合作网络中聚合合作者的评分信息：
    - 传播公式：inferred_score = Σ (w_ij / Σ w_jk) × score_j
      其中 w_ij 是教师 i 和合作者 j 的合作权重，j 遍历 i 的所有合作者
-   - 这就是简化版的 PageRank 传播（一步传播）
+   - 采用阻尼加权传播，保留自身的上一跳分数
    - 也可以做多步传播（2 跳）
 3. 用传播分数补充冷启动教师的评分，对比前后差异
 4. 评估：传播前后的排序变化、NDCG 对比（如果有标注查询）
@@ -102,7 +102,7 @@ def propagate_scores(
     max_hops: int = 2,
     alpha: float = 0.85,
 ) -> dict[int, float]:
-    """多步 PageRank 式传播。
+    """多步阻尼加权邻居传播。
 
     对每个节点，其传播分数 = α × Σ (w_ij / out_weight_i) × score_j
     多步传播：迭代 max_hops 次。
@@ -129,9 +129,10 @@ def propagate_scores(
                 if nb in current:
                     propagated += (w / total_weight) * current[nb]
 
-            # 阻尼：α × 传播分 + (1-α) × 原始分（保持自身信息）
+            # 阻尼：α × 邻居传播分 + (1-α) × 当前节点上一跳分数。
+            # 保留真实的上升和下降，不能用 max() 隐去负向变化。
             next_scores[node] = alpha * propagated + (1 - alpha) * current[node]
-            result[node] = max(result.get(node, 0), next_scores[node])
+            result[node] = next_scores[node]
 
         if not next_scores:
             break
@@ -143,7 +144,7 @@ def propagate_scores(
 
 def main():
     print("=" * 60)
-    print("冷启动合作者 PageRank 传播")
+    print("冷启动合作者加权传播")
     print("=" * 60)
 
     t0 = time.time()
@@ -183,7 +184,7 @@ def main():
     print(f"  有评分的教师：{len(all_scores)} 位")
 
     # 4. 传播评分
-    print("\n执行 PageRank 传播 (max_hops=2, alpha=0.85)...")
+    print("\n执行合作网络加权传播 (max_hops=2, alpha=0.85)...")
     t1 = time.time()
     propagated = propagate_scores(G, all_scores, max_hops=2, alpha=0.85)
     print(f"  完成，耗时 {time.time() - t1:.1f}s")
@@ -265,7 +266,7 @@ def main():
         })
 
     result = {
-        "method": "冷启动 PageRank 传播（2 步，alpha=0.85）",
+        "method": "冷启动合作网络加权传播（2 步，alpha=0.85）",
         "params": {
             "cold_start_threshold_papers": COLD_START_THRESHOLD_PAPERS,
             "max_hops": 2,
@@ -296,7 +297,7 @@ def main():
         "",
         f"冷启动定义：paper_count < {COLD_START_THRESHOLD_PAPERS} 或 h_index/citation_count 均缺失。",
         "",
-        "传播公式（简化 PageRank）：",
+        "传播公式（阻尼加权邻居传播）：",
         "```",
         "inferred_score_i = Σ (w_ij / Σ w_jk) × score_j",
         "```",

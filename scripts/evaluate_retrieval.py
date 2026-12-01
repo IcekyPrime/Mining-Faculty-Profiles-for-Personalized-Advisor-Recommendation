@@ -268,7 +268,8 @@ def _inter_annotator(teachers, payload):
         }
         pairs = [(1, 1)] * len(relevant_a & relevant_b) + \
                 [(1, 0)] * len(relevant_a - relevant_b) + \
-                [(0, 1)] * len(relevant_b - relevant_a)
+                [(0, 1)] * len(relevant_b - relevant_a) + \
+                [(0, 0)] * (len(teachers) - len(relevant_a | relevant_b))
         # 顺带检查：人工标注的教师方向里是否都真的包含该查询词
         missing = [
             f"{tid}({by_name.get(tid, '?')})"
@@ -504,8 +505,8 @@ def _run_ablation(records, index, topic_payload, queries):
         lines.append(f"| `{name}` | {desc} |")
     lines += [
         "",
-        f"评估查询共 {len(queries)} 条（人工标注；扩充集中带 relevant 标注的查询已并入，"
-        "自动生成的无标注查询跳过）。指标：NDCG@10、MAP@10、HitRate@10、P@5，"
+        f"评估查询共 {len(queries)} 条（人工标注与按研究方向生成的规则标签均保留 source 区分；"
+        "规则标签不等同于独立人工标注）。指标：NDCG@10、MAP@10、HitRate@10、P@5，"
         f"逐查询计算后取平均。显著性检验：Full hybrid vs 各变体的逐查询指标差值做配对 "
         f"Wilcoxon 符号秩检验与配对 t 检验，α={ALPHA}。",
         "",

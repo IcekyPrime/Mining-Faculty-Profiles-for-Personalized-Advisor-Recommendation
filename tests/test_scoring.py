@@ -53,8 +53,17 @@ def test_honor_points_uses_mild_recency_weight():
 def test_percentile_ranker_ignores_missing():
     _, rank = score.percentile_ranker([None, 10, 20, 30])
     assert rank(None) is None
-    assert rank(10) == pytest.approx(33.3, abs=0.1)
+    assert rank(10) == pytest.approx(0.0, abs=0.1)
+    assert rank(20) == pytest.approx(50.0, abs=0.1)
     assert rank(30) == pytest.approx(100.0, abs=0.1)
+
+
+def test_percentile_ranker_uses_midrank_for_ties():
+    _, rank = score.percentile_ranker([0, 0, 0, 10])
+    assert rank(0) == pytest.approx(33.3, abs=0.1)
+    assert rank(10) == pytest.approx(100.0, abs=0.1)
+    _, constant_rank = score.percentile_ranker([0, 0, 0])
+    assert constant_rank(0) == pytest.approx(50.0, abs=0.1)
 
 
 def test_score_uses_only_available_dimensions(tmp_path):

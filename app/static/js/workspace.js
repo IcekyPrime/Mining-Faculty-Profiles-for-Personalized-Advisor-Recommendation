@@ -1968,7 +1968,7 @@ function renderExtColdStart(data) {
       {
         meta: `展示 Top ${chartRows.length}`,
         legend: [["原始分", EXT_CHART_COLORS.muted], ["传播分", EXT_CHART_COLORS.accent]],
-        note: "灰点为原始评分，绿点为传播后的评分；两点距离越大，说明合作网络补分越多。传播分只是补充分，不是论文成果的替代。",
+        note: "灰点为原始评分，绿点为传播后的评分；分数可能上升或下降，反映合作网络邻居信号。传播分只是补充证据，不是论文成果的替代。",
       }
     );
     html += `<section class="ws-ext-section">` +
@@ -1998,7 +1998,7 @@ function renderExtColdStart(data) {
         (isCold ? `<p class="ws-ext-focus-tag warn">冷启动教师</p>` : "") +
         `<div class="ws-ext-focus-metrics">` +
           extFocusCardHtml("原始分", it.original_score != null ? num(it.original_score).toFixed(3) : "—") +
-          extFocusCardHtml("传播分", it.propagated_score != null ? num(it.propagated_score).toFixed(3) : "—", isCold ? "含邻居信号" : "无变化") +
+          extFocusCardHtml("传播分", it.propagated_score != null ? num(it.propagated_score).toFixed(3) : "—", isCold ? "冷启动 · 含邻居信号" : "非冷启动 · 含邻居信号") +
           extFocusCardHtml("提升", it.delta != null ? (num(it.delta) >= 0 ? "+" : "") + num(it.delta).toFixed(3) : "—", "传播 - 原始", num(it.delta || 0) > 0 ? "ok" : "") +
           extFocusCardHtml("论文数", num(it.paper_count).toLocaleString("zh-CN"), "全量") +
           extFocusCardHtml("H 指数", it.h_index != null ? num(it.h_index) : "—", "全量") +

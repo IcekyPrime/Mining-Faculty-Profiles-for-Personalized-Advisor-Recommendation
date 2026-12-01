@@ -185,23 +185,24 @@ class KnowledgeGraph:
 
     def multi_hop(self, start_nodes: list[tuple], max_hops: int = 2,
                   decay: float = 0.5) -> dict[tuple, float]:
-        """多跳 BFS 扩展，权重按跳数衰减。返回 {node: accumulated_weight}。"""
-        visited: dict[tuple, float] = {}
-        frontier: list[tuple] = start_nodes
-        for _ in range(max_hops):
+        """最短跳数 BFS；路径权重逐边累乘，并逐跳乘以 decay。"""
+        distance = {node: 0 for node in start_nodes}
+        frontier = {node: 1.0 for node in start_nodes}
+        result: dict[tuple, float] = defaultdict(float)
+        for hop in range(1, max_hops + 1):
+            next_frontier: dict[tuple, float] = defaultdict(float)
+            for node, path_weight in frontier.items():
+                for neighbor, edge_weight in self.neighbors(node).items():
+                    if neighbor in distance:
+                        continue
+                    next_frontier[neighbor] += path_weight * edge_weight * decay
+            for neighbor, weight in next_frontier.items():
+                distance[neighbor] = hop
+                result[neighbor] += weight
+            frontier = dict(next_frontier)
             if not frontier:
                 break
-            next_frontier: list[tuple] = []
-            for node in frontier:
-                for neighbor, weight in self.neighbors(node).items():
-                    new_weight = weight * (decay ** (len(next_frontier) + 1))
-                    if neighbor not in visited:
-                        visited[neighbor] = new_weight
-                        next_frontier.append(neighbor)
-                    else:
-                        visited[neighbor] += new_weight
-            frontier = next_frontier
-        return visited
+        return dict(result)
 
 
 # ── 查询实体识别 ──────────────────────────────────────────────────────────

@@ -12,7 +12,7 @@
    - 异常高：枢纽/桥梁型教师（跨方向推荐价值）
    - 异常低：孤立教师（可能有数据缺失或新入职）
 
-数据规模：729 节点 / 2938 边的合作网络。
+数据规模：773 位教师节点（含零度节点）/ 2938 条合作边。
 输出到 docs/eval/extensions/，不修改任何原有文件。
 
 运行方式（项目根目录）：
@@ -62,6 +62,10 @@ def load_graph() -> nx.Graph:
                 G[src][dst]["weight"] += weight
             else:
                 G.add_edge(src, dst, weight=weight)
+    # 无合作边的教师也必须保留为零度节点，保证全量覆盖和孤立检测。
+    conn = sqlite3.connect(str(DB_PATH))
+    G.add_nodes_from(row[0] for row in conn.execute("SELECT id FROM teachers"))
+    conn.close()
     return G
 
 
@@ -263,7 +267,7 @@ def detect_centrality_anomalies(G: nx.Graph, names: dict[int, dict]) -> dict:
                 "z_pagerank": round(z_pagerank[node], 2),
                 "degree": degree[node],
             })
-        if z_degree[node] < -Z_THRESHOLD:
+        if degree[node] == 0 or z_degree[node] < -Z_THRESHOLD:
             anomalies["isolated"].append({
                 "id": node, "name": name, "college": college, "title": title,
                 "degree": degree[node], "z_degree": round(z_degree[node], 2),
@@ -278,7 +282,7 @@ def detect_centrality_anomalies(G: nx.Graph, names: dict[int, dict]) -> dict:
         "hub": anomalies["hub"][:20],
         "bridge": anomalies["bridge"][:20],
         "influencer": anomalies["influencer"][:20],
-        "isolated": anomalies["isolated"][:20],
+        "isolated": anomalies["isolated"],
         "threshold": Z_THRESHOLD,
         "n_nodes": G.number_of_nodes(),
         "n_edges": G.number_of_edges(),
@@ -335,7 +339,7 @@ def main():
     print(f"  枢纽型 (z_degree > {anomalies['threshold']}): {len(anomalies['hub'])}")
     print(f"  桥梁型 (z_between > {anomalies['threshold']}): {len(anomalies['bridge'])}")
     print(f"  影响力型 (z_pagerank > {anomalies['threshold']}): {len(anomalies['influencer'])}")
-    print(f"  孤立型 (z_degree < -{anomalies['threshold']}): {len(anomalies['isolated'])}")
+    print(f"  孤立型 (degree=0 或 z_degree < -{anomalies['threshold']}): {len(anomalies['isolated'])}")
 
     # 3. Top 相似教师（随机选 5 个高中心性节点）
     print("\n计算嵌入相似教师（Top-5 枢纽教师）...")
@@ -360,7 +364,7 @@ def main():
     # 4. 保存结果
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 导出全量节点向量（729×32），前端可计算任意教师投影/相似度
+    # 导出全量教师节点向量（含零度节点），前端可计算任意教师投影/相似度
     emb_summary = {
         "method": method,
         "dim": EMBED_DIM,
@@ -407,7 +411,7 @@ def main():
         "- **枢纽型**（z_degree 异常高）：合作网络中最活跃，是资源汇聚点",
         "- **桥梁型**（z_between 异常高）：连接不同社区，跨方向推荐价值高",
         "- **影响力型**（z_pagerank 异常高）：不仅自身合作多，且合作对象也重要",
-        "- **孤立型**（z_degree 异常低）：合作极少，可能有数据缺失或新入职",
+        "- **孤立型**（degree=0 或 z_degree 异常低）：无合作边或合作极少，可能有数据缺失或新入职",
         "",
         "## 2. 异常检测结果",
         "",

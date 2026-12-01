@@ -4,11 +4,11 @@
     "min_papers": 5,
     "min_years": 3,
     "ruptures_available": false,
-    "method_used": "Binary Segmentation (F-test fallback)"
+    "method_used": "Binary Segmentation (ANOVA F-test + Bonferroni)"
   },
   "changepoints": {
     "total_eligible": 502,
-    "with_changepoint": 363,
+    "with_changepoint": 117,
     "top_shift": [
       {
         "teacher_id": 96,
@@ -20,40 +20,9 @@
         ],
         "avg_per_year": 9.94,
         "changepoints": [
-          1999,
           2004
         ],
-        "n_changepoints": 2
-      },
-      {
-        "teacher_id": 457,
-        "name": "杨杰",
-        "n_papers": 314,
-        "year_range": [
-          2013,
-          2023
-        ],
-        "avg_per_year": 28.55,
-        "changepoints": [
-          2015,
-          2017
-        ],
-        "n_changepoints": 2
-      },
-      {
-        "teacher_id": 417,
-        "name": "王贺升",
-        "n_papers": 213,
-        "year_range": [
-          2010,
-          2024
-        ],
-        "avg_per_year": 14.2,
-        "changepoints": [
-          2013,
-          2015
-        ],
-        "n_changepoints": 2
+        "n_changepoints": 1
       },
       {
         "teacher_id": 197,
@@ -71,21 +40,6 @@
         "n_changepoints": 2
       },
       {
-        "teacher_id": 390,
-        "name": "裴凌",
-        "n_papers": 159,
-        "year_range": [
-          2005,
-          2025
-        ],
-        "avg_per_year": 7.57,
-        "changepoints": [
-          2009,
-          2023
-        ],
-        "n_changepoints": 2
-      },
-      {
         "teacher_id": 439,
         "name": "邬晶",
         "n_papers": 149,
@@ -95,10 +49,9 @@
         ],
         "avg_per_year": 6.77,
         "changepoints": [
-          2013,
-          2017
+          2013
         ],
-        "n_changepoints": 2
+        "n_changepoints": 1
       },
       {
         "teacher_id": 602,
@@ -110,52 +63,7 @@
         ],
         "avg_per_year": 11.5,
         "changepoints": [
-          2016,
-          2019
-        ],
-        "n_changepoints": 2
-      },
-      {
-        "teacher_id": 648,
-        "name": "苏言杰",
-        "n_papers": 137,
-        "year_range": [
-          2011,
-          2023
-        ],
-        "avg_per_year": 10.54,
-        "changepoints": [
-          2018,
-          2021
-        ],
-        "n_changepoints": 2
-      },
-      {
-        "teacher_id": 484,
-        "name": "张增辉",
-        "n_papers": 123,
-        "year_range": [
-          2009,
-          2024
-        ],
-        "avg_per_year": 7.69,
-        "changepoints": [
-          2014,
-          2017
-        ],
-        "n_changepoints": 2
-      },
-      {
-        "teacher_id": 508,
-        "name": "陈文",
-        "n_papers": 115,
-        "year_range": [
-          2016,
-          2026
-        ],
-        "avg_per_year": 10.45,
-        "changepoints": [
-          2024
+          2016
         ],
         "n_changepoints": 1
       },
@@ -169,10 +77,9 @@
         ],
         "avg_per_year": 7.27,
         "changepoints": [
-          2014,
           2023
         ],
-        "n_changepoints": 2
+        "n_changepoints": 1
       },
       {
         "teacher_id": 700,
@@ -184,37 +91,7 @@
         ],
         "avg_per_year": 4.04,
         "changepoints": [
-          2014,
-          2019
-        ],
-        "n_changepoints": 2
-      },
-      {
-        "teacher_id": 335,
-        "name": "黄鹏",
-        "n_papers": 97,
-        "year_range": [
-          2010,
-          2025
-        ],
-        "avg_per_year": 6.06,
-        "changepoints": [
-          2015,
-          2024
-        ],
-        "n_changepoints": 2
-      },
-      {
-        "teacher_id": 412,
-        "name": "陶卫",
-        "n_papers": 94,
-        "year_range": [
-          2007,
-          2022
-        ],
-        "avg_per_year": 5.88,
-        "changepoints": [
-          2009
+          2014
         ],
         "n_changepoints": 1
       },
@@ -232,6 +109,121 @@
           2025
         ],
         "n_changepoints": 2
+      },
+      {
+        "teacher_id": 336,
+        "name": "黄晓霖",
+        "n_papers": 88,
+        "year_range": [
+          2008,
+          2026
+        ],
+        "avg_per_year": 4.63,
+        "changepoints": [
+          2013,
+          2022
+        ],
+        "n_changepoints": 2
+      },
+      {
+        "teacher_id": 622,
+        "name": "毛军发",
+        "n_papers": 81,
+        "year_range": [
+          1992,
+          2012
+        ],
+        "avg_per_year": 3.86,
+        "changepoints": [
+          2005,
+          2008
+        ],
+        "n_changepoints": 2
+      },
+      {
+        "teacher_id": 241,
+        "name": "钟浩",
+        "n_papers": 72,
+        "year_range": [
+          2006,
+          2025
+        ],
+        "avg_per_year": 3.6,
+        "changepoints": [
+          2016
+        ],
+        "n_changepoints": 1
+      },
+      {
+        "teacher_id": 385,
+        "name": "宁超",
+        "n_papers": 65,
+        "year_range": [
+          2013,
+          2026
+        ],
+        "avg_per_year": 4.64,
+        "changepoints": [
+          2022
+        ],
+        "n_changepoints": 1
+      },
+      {
+        "teacher_id": 509,
+        "name": "陈文超",
+        "n_papers": 65,
+        "year_range": [
+          2009,
+          2025
+        ],
+        "avg_per_year": 3.82,
+        "changepoints": [
+          2024
+        ],
+        "n_changepoints": 1
+      },
+      {
+        "teacher_id": 844,
+        "name": "吕敬",
+        "n_papers": 65,
+        "year_range": [
+          2012,
+          2025
+        ],
+        "avg_per_year": 4.64,
+        "changepoints": [
+          2018
+        ],
+        "n_changepoints": 1
+      },
+      {
+        "teacher_id": 676,
+        "name": "王霆",
+        "n_papers": 62,
+        "year_range": [
+          2011,
+          2026
+        ],
+        "avg_per_year": 3.88,
+        "changepoints": [
+          2018,
+          2020
+        ],
+        "n_changepoints": 2
+      },
+      {
+        "teacher_id": 758,
+        "name": "周健军",
+        "n_papers": 62,
+        "year_range": [
+          1997,
+          2020
+        ],
+        "avg_per_year": 2.58,
+        "changepoints": [
+          2011
+        ],
+        "n_changepoints": 1
       }
     ],
     "all": [
@@ -245,10 +237,9 @@
         ],
         "avg_per_year": 9.94,
         "changepoints": [
-          1999,
           2004
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "1991": 1,
           "1992": 0,
@@ -296,11 +287,8 @@
           2023
         ],
         "avg_per_year": 28.55,
-        "changepoints": [
-          2015,
-          2017
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2013": 9,
           "2014": 12,
@@ -324,11 +312,8 @@
           2024
         ],
         "avg_per_year": 14.2,
-        "changepoints": [
-          2013,
-          2015
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2010": 5,
           "2011": 2,
@@ -434,11 +419,8 @@
           2025
         ],
         "avg_per_year": 7.57,
-        "changepoints": [
-          2009,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2005": 1,
           "2006": 0,
@@ -473,10 +455,9 @@
         ],
         "avg_per_year": 6.77,
         "changepoints": [
-          2013,
-          2017
+          2013
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2002": 2,
           "2003": 4,
@@ -512,10 +493,9 @@
         ],
         "avg_per_year": 11.5,
         "changepoints": [
-          2016,
-          2019
+          2016
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2011": 1,
           "2012": 0,
@@ -540,11 +520,8 @@
           2023
         ],
         "avg_per_year": 10.54,
-        "changepoints": [
-          2018,
-          2021
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2011": 8,
           "2012": 5,
@@ -570,11 +547,8 @@
           2024
         ],
         "avg_per_year": 7.69,
-        "changepoints": [
-          2014,
-          2017
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2009": 4,
           "2010": 3,
@@ -603,10 +577,8 @@
           2026
         ],
         "avg_per_year": 10.45,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 8,
           "2017": 18,
@@ -631,10 +603,9 @@
         ],
         "avg_per_year": 7.27,
         "changepoints": [
-          2014,
           2023
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2012": 1,
           "2013": 10,
@@ -684,10 +655,9 @@
         ],
         "avg_per_year": 4.04,
         "changepoints": [
-          2014,
-          2019
+          2014
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2001": 3,
           "2002": 4,
@@ -755,11 +725,8 @@
           2025
         ],
         "avg_per_year": 6.06,
-        "changepoints": [
-          2015,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2010": 2,
           "2011": 3,
@@ -788,10 +755,8 @@
           2022
         ],
         "avg_per_year": 5.88,
-        "changepoints": [
-          2009
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2007": 3,
           "2008": 4,
@@ -887,11 +852,8 @@
           2026
         ],
         "avg_per_year": 3.86,
-        "changepoints": [
-          2008,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2006": 1,
           "2007": 1,
@@ -963,10 +925,8 @@
           2026
         ],
         "avg_per_year": 13.33,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 4,
           "2022": 13,
@@ -985,10 +945,8 @@
           2024
         ],
         "avg_per_year": 5.43,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2011": 7,
           "2012": 4,
@@ -1015,11 +973,8 @@
           2026
         ],
         "avg_per_year": 5.85,
-        "changepoints": [
-          2018,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2014": 1,
           "2015": 0,
@@ -1045,11 +1000,8 @@
           2019
         ],
         "avg_per_year": 6.08,
-        "changepoints": [
-          2012,
-          2015
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2008": 1,
           "2009": 3,
@@ -1075,10 +1027,9 @@
         ],
         "avg_per_year": 3.6,
         "changepoints": [
-          2008,
           2016
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2006": 1,
           "2007": 0,
@@ -1111,11 +1062,8 @@
           2025
         ],
         "avg_per_year": 6.55,
-        "changepoints": [
-          2018,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2015": 1,
           "2016": 18,
@@ -1139,11 +1087,8 @@
           2025
         ],
         "avg_per_year": 6.36,
-        "changepoints": [
-          2019,
-          2022
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2015": 2,
           "2016": 4,
@@ -1167,11 +1112,8 @@
           2026
         ],
         "avg_per_year": 5.5,
-        "changepoints": [
-          2017,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2015": 1,
           "2016": 1,
@@ -1197,10 +1139,9 @@
         ],
         "avg_per_year": 4.64,
         "changepoints": [
-          2018,
-          2024
+          2022
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2013": 2,
           "2014": 2,
@@ -1228,10 +1169,9 @@
         ],
         "avg_per_year": 3.82,
         "changepoints": [
-          2014,
           2024
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2009": 1,
           "2010": 0,
@@ -1262,10 +1202,9 @@
         ],
         "avg_per_year": 4.64,
         "changepoints": [
-          2016,
           2018
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2012": 1,
           "2013": 1,
@@ -1361,10 +1300,9 @@
         ],
         "avg_per_year": 2.58,
         "changepoints": [
-          1999,
           2011
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "1997": 1,
           "1998": 2,
@@ -1402,8 +1340,8 @@
         ],
         "avg_per_year": 3.87,
         "changepoints": [
-          2004,
-          2006
+          2006,
+          2008
         ],
         "n_changepoints": 2,
         "year_series": {
@@ -1433,10 +1371,8 @@
           2025
         ],
         "avg_per_year": 4.07,
-        "changepoints": [
-          2014
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2012": 2,
           "2013": 0,
@@ -1463,10 +1399,8 @@
           2026
         ],
         "avg_per_year": 4.67,
-        "changepoints": [
-          2018
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2015": 1,
           "2016": 1,
@@ -1526,11 +1460,8 @@
           2023
         ],
         "avg_per_year": 4.33,
-        "changepoints": [
-          2015,
-          2017
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2012": 1,
           "2013": 0,
@@ -1555,11 +1486,8 @@
           2024
         ],
         "avg_per_year": 3.19,
-        "changepoints": [
-          2013,
-          2019
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2009": 2,
           "2010": 2,
@@ -1588,10 +1516,8 @@
           2026
         ],
         "avg_per_year": 4.25,
-        "changepoints": [
-          2018
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2015": 1,
           "2016": 3,
@@ -1616,11 +1542,8 @@
           2025
         ],
         "avg_per_year": 5.0,
-        "changepoints": [
-          2020,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 2,
           "2017": 3,
@@ -1643,11 +1566,8 @@
           2012
         ],
         "avg_per_year": 7.14,
-        "changepoints": [
-          2008,
-          2011
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2006": 1,
           "2007": 1,
@@ -1667,11 +1587,8 @@
           2025
         ],
         "avg_per_year": 5.0,
-        "changepoints": [
-          2018,
-          2020
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 2,
           "2017": 1,
@@ -1744,10 +1661,9 @@
         ],
         "avg_per_year": 3.27,
         "changepoints": [
-          2012,
           2014
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2009": 1,
           "2010": 1,
@@ -1798,11 +1714,8 @@
           2026
         ],
         "avg_per_year": 5.33,
-        "changepoints": [
-          2020,
-          2022
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2018": 1,
           "2019": 1,
@@ -1824,11 +1737,8 @@
           2023
         ],
         "avg_per_year": 4.8,
-        "changepoints": [
-          2016,
-          2022
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2014": 1,
           "2015": 0,
@@ -1852,10 +1762,9 @@
         ],
         "avg_per_year": 4.36,
         "changepoints": [
-          2021,
           2023
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2015": 4,
           "2016": 2,
@@ -1880,8 +1789,8 @@
         ],
         "avg_per_year": 3.92,
         "changepoints": [
-          2022,
-          2025
+          2021,
+          2023
         ],
         "n_changepoints": 2,
         "year_series": {
@@ -1952,11 +1861,8 @@
           2024
         ],
         "avg_per_year": 4.5,
-        "changepoints": [
-          2018,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2015": 1,
           "2016": 4,
@@ -1979,10 +1885,8 @@
           2020
         ],
         "avg_per_year": 9.0,
-        "changepoints": [
-          2018
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 7,
           "2017": 7,
@@ -2001,10 +1905,9 @@
         ],
         "avg_per_year": 2.39,
         "changepoints": [
-          2011,
           2017
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2005": 1,
           "2006": 0,
@@ -2035,10 +1938,8 @@
           2026
         ],
         "avg_per_year": 3.0,
-        "changepoints": [
-          2019
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2013": 3,
           "2014": 0,
@@ -2065,11 +1966,8 @@
           2026
         ],
         "avg_per_year": 4.67,
-        "changepoints": [
-          2021,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2018": 6,
           "2019": 4,
@@ -2092,10 +1990,9 @@
         ],
         "avg_per_year": 2.33,
         "changepoints": [
-          2017,
           2020
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2008": 1,
           "2009": 0,
@@ -2126,11 +2023,8 @@
           2012
         ],
         "avg_per_year": 4.56,
-        "changepoints": [
-          2006,
-          2008
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2004": 3,
           "2005": 4,
@@ -2152,11 +2046,8 @@
           2022
         ],
         "avg_per_year": 3.42,
-        "changepoints": [
-          2013,
-          2019
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2011": 1,
           "2012": 0,
@@ -2182,10 +2073,9 @@
         ],
         "avg_per_year": 2.56,
         "changepoints": [
-          2018,
           2020
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2011": 2,
           "2012": 1,
@@ -2214,10 +2104,8 @@
           2023
         ],
         "avg_per_year": 5.12,
-        "changepoints": [
-          2018
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 8,
           "2017": 5,
@@ -2239,10 +2127,9 @@
         ],
         "avg_per_year": 2.92,
         "changepoints": [
-          2020,
           2022
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2014": 1,
           "2015": 0,
@@ -2312,10 +2199,9 @@
         ],
         "avg_per_year": 4.22,
         "changepoints": [
-          2018,
-          2020
+          2018
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2015": 1,
           "2016": 0,
@@ -2338,10 +2224,9 @@
         ],
         "avg_per_year": 1.61,
         "changepoints": [
-          2016,
-          2022
+          2016
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2001": 1,
           "2002": 0,
@@ -2407,10 +2292,8 @@
           2024
         ],
         "avg_per_year": 2.25,
-        "changepoints": [
-          2012
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2009": 1,
           "2010": 0,
@@ -2439,11 +2322,8 @@
           2026
         ],
         "avg_per_year": 4.5,
-        "changepoints": [
-          2022,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 2,
           "2020": 1,
@@ -2464,11 +2344,8 @@
           2024
         ],
         "avg_per_year": 3.6,
-        "changepoints": [
-          2021,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2015": 2,
           "2016": 5,
@@ -2492,10 +2369,9 @@
         ],
         "avg_per_year": 1.64,
         "changepoints": [
-          2006,
           2019
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2004": 1,
           "2005": 0,
@@ -2622,10 +2498,8 @@
           2019
         ],
         "avg_per_year": 3.18,
-        "changepoints": [
-          2014
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2009": 7,
           "2010": 3,
@@ -2649,10 +2523,8 @@
           2019
         ],
         "avg_per_year": 3.5,
-        "changepoints": [
-          2013
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2010": 1,
           "2011": 0,
@@ -2675,11 +2547,8 @@
           2026
         ],
         "avg_per_year": 3.18,
-        "changepoints": [
-          2018,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 3,
           "2017": 4,
@@ -2703,11 +2572,8 @@
           2023
         ],
         "avg_per_year": 2.5,
-        "changepoints": [
-          2015,
-          2019
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2010": 1,
           "2011": 2,
@@ -2734,10 +2600,8 @@
           2023
         ],
         "avg_per_year": 3.89,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2015": 2,
           "2016": 4,
@@ -2760,10 +2624,9 @@
         ],
         "avg_per_year": 1.31,
         "changepoints": [
-          2019,
-          2024
+          2019
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2001": 1,
           "2002": 0,
@@ -2802,10 +2665,8 @@
           2026
         ],
         "avg_per_year": 3.78,
-        "changepoints": [
-          2021
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2018": 1,
           "2019": 0,
@@ -2854,11 +2715,8 @@
           2020
         ],
         "avg_per_year": 2.12,
-        "changepoints": [
-          2013,
-          2019
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2005": 2,
           "2006": 3,
@@ -2887,10 +2745,8 @@
           2026
         ],
         "avg_per_year": 5.67,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 1,
           "2022": 0,
@@ -2910,10 +2766,9 @@
         ],
         "avg_per_year": 4.86,
         "changepoints": [
-          2022,
-          2024
+          2022
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2019": 1,
           "2020": 0,
@@ -2933,10 +2788,8 @@
           2023
         ],
         "avg_per_year": 4.0,
-        "changepoints": [
-          2019
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 1,
           "2017": 3,
@@ -2983,10 +2836,9 @@
         ],
         "avg_per_year": 2.0,
         "changepoints": [
-          2011,
           2016
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2009": 1,
           "2010": 0,
@@ -3015,11 +2867,8 @@
           2023
         ],
         "avg_per_year": 2.91,
-        "changepoints": [
-          2015,
-          2022
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2013": 1,
           "2014": 0,
@@ -3043,10 +2892,8 @@
           2026
         ],
         "avg_per_year": 3.88,
-        "changepoints": [
-          2021
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 2,
           "2020": 1,
@@ -3067,11 +2914,8 @@
           2022
         ],
         "avg_per_year": 2.07,
-        "changepoints": [
-          2010,
-          2014
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2008": 1,
           "2009": 1,
@@ -3099,11 +2943,8 @@
           2026
         ],
         "avg_per_year": 3.1,
-        "changepoints": [
-          2020,
-          2025
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 0,
@@ -3147,11 +2988,8 @@
           2022
         ],
         "avg_per_year": 1.76,
-        "changepoints": [
-          2011,
-          2017
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2006": 1,
           "2007": 1,
@@ -3182,10 +3020,9 @@
         ],
         "avg_per_year": 2.31,
         "changepoints": [
-          2017,
           2019
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2012": 2,
           "2013": 0,
@@ -3211,10 +3048,8 @@
           2019
         ],
         "avg_per_year": 5.0,
-        "changepoints": [
-          2017
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2014": 4,
           "2015": 0,
@@ -3263,10 +3098,8 @@
           2025
         ],
         "avg_per_year": 1.71,
-        "changepoints": [
-          2011
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2009": 8,
           "2010": 1,
@@ -3296,10 +3129,8 @@
           2026
         ],
         "avg_per_year": 1.93,
-        "changepoints": [
-          2015
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2012": 2,
           "2013": 0,
@@ -3354,11 +3185,8 @@
           2024
         ],
         "avg_per_year": 3.62,
-        "changepoints": [
-          2019,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 0,
@@ -3421,7 +3249,7 @@
         ],
         "avg_per_year": 1.12,
         "changepoints": [
-          2003,
+          2002,
           2017
         ],
         "n_changepoints": 2,
@@ -3462,11 +3290,8 @@
           2026
         ],
         "avg_per_year": 2.8,
-        "changepoints": [
-          2021,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 1,
@@ -3489,11 +3314,8 @@
           2026
         ],
         "avg_per_year": 2.08,
-        "changepoints": [
-          2021,
-          2025
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2014": 1,
           "2015": 1,
@@ -3519,11 +3341,8 @@
           2024
         ],
         "avg_per_year": 3.86,
-        "changepoints": [
-          2021,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2018": 1,
           "2019": 1,
@@ -3543,11 +3362,8 @@
           2025
         ],
         "avg_per_year": 2.45,
-        "changepoints": [
-          2020,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2015": 1,
           "2016": 0,
@@ -3571,10 +3387,8 @@
           2026
         ],
         "avg_per_year": 5.2,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 1,
           "2023": 3,
@@ -3593,10 +3407,9 @@
         ],
         "avg_per_year": 2.6,
         "changepoints": [
-          2020,
           2022
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2017": 1,
           "2018": 1,
@@ -3619,11 +3432,8 @@
           2025
         ],
         "avg_per_year": 2.89,
-        "changepoints": [
-          2021,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 1,
@@ -3665,11 +3475,8 @@
           2025
         ],
         "avg_per_year": 1.37,
-        "changepoints": [
-          2011,
-          2019
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2007": 1,
           "2008": 1,
@@ -3701,10 +3508,8 @@
           2018
         ],
         "avg_per_year": 2.6,
-        "changepoints": [
-          2017
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2009": 1,
           "2010": 2,
@@ -3728,10 +3533,9 @@
         ],
         "avg_per_year": 0.96,
         "changepoints": [
-          2021,
-          2023
+          2022
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2000": 2,
           "2001": 0,
@@ -3770,10 +3574,8 @@
           2024
         ],
         "avg_per_year": 1.92,
-        "changepoints": [
-          2020
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2012": 2,
           "2013": 0,
@@ -3799,11 +3601,8 @@
           2021
         ],
         "avg_per_year": 1.85,
-        "changepoints": [
-          2012,
-          2017
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2009": 1,
           "2010": 7,
@@ -3829,10 +3628,8 @@
           2024
         ],
         "avg_per_year": 4.0,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 3,
           "2020": 3,
@@ -3878,10 +3675,9 @@
         ],
         "avg_per_year": 1.1,
         "changepoints": [
-          2020,
           2023
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2005": 1,
           "2006": 0,
@@ -3934,10 +3730,9 @@
         ],
         "avg_per_year": 1.57,
         "changepoints": [
-          2014,
           2021
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2012": 2,
           "2013": 0,
@@ -3989,10 +3784,8 @@
           2022
         ],
         "avg_per_year": 2.0,
-        "changepoints": [
-          2014
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2012": 1,
           "2013": 0,
@@ -4064,10 +3857,8 @@
           2023
         ],
         "avg_per_year": 2.33,
-        "changepoints": [
-          2018
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2015": 1,
           "2016": 1,
@@ -4089,11 +3880,8 @@
           2026
         ],
         "avg_per_year": 1.62,
-        "changepoints": [
-          2016,
-          2018
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2014": 1,
           "2015": 3,
@@ -4119,11 +3907,8 @@
           2024
         ],
         "avg_per_year": 1.17,
-        "changepoints": [
-          2017,
-          2019
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2007": 2,
           "2008": 0,
@@ -4154,11 +3939,8 @@
           2023
         ],
         "avg_per_year": 2.62,
-        "changepoints": [
-          2019,
-          2022
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 1,
           "2017": 2,
@@ -4180,10 +3962,9 @@
         ],
         "avg_per_year": 2.33,
         "changepoints": [
-          2019,
-          2021
+          2019
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2017": 4,
           "2018": 6,
@@ -4227,10 +4008,8 @@
           2022
         ],
         "avg_per_year": 2.86,
-        "changepoints": [
-          2020
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 1,
           "2017": 3,
@@ -4250,10 +4029,8 @@
           2026
         ],
         "avg_per_year": 2.5,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 1,
@@ -4275,10 +4052,9 @@
         ],
         "avg_per_year": 1.18,
         "changepoints": [
-          2017,
-          2021
+          2017
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2008": 1,
           "2009": 0,
@@ -4309,8 +4085,8 @@
         ],
         "avg_per_year": 0.83,
         "changepoints": [
-          2002,
-          2018
+          2018,
+          2021
         ],
         "n_changepoints": 2,
         "year_series": {
@@ -4350,10 +4126,9 @@
         ],
         "avg_per_year": 1.43,
         "changepoints": [
-          2023,
           2025
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2013": 1,
           "2014": 0,
@@ -4418,10 +4193,9 @@
         ],
         "avg_per_year": 1.11,
         "changepoints": [
-          2018,
-          2020
+          2018
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2009": 1,
           "2010": 0,
@@ -4453,10 +4227,9 @@
         ],
         "avg_per_year": 2.71,
         "changepoints": [
-          2021,
           2024
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2019": 1,
           "2020": 2,
@@ -4516,11 +4289,8 @@
           2025
         ],
         "avg_per_year": 1.9,
-        "changepoints": [
-          2019,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 1,
           "2017": 0,
@@ -4600,11 +4370,8 @@
           2026
         ],
         "avg_per_year": 3.17,
-        "changepoints": [
-          2023,
-          2025
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 2,
           "2022": 1,
@@ -4623,11 +4390,8 @@
           2025
         ],
         "avg_per_year": 2.11,
-        "changepoints": [
-          2020,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 3,
@@ -4671,10 +4435,9 @@
         ],
         "avg_per_year": 1.27,
         "changepoints": [
-          2014,
-          2025
+          2014
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2012": 2,
           "2013": 8,
@@ -4703,10 +4466,9 @@
         ],
         "avg_per_year": 2.25,
         "changepoints": [
-          2021,
           2023
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2018": 1,
           "2019": 2,
@@ -4727,10 +4489,8 @@
           2026
         ],
         "avg_per_year": 2.57,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 2,
           "2021": 0,
@@ -4751,10 +4511,9 @@
         ],
         "avg_per_year": 0.53,
         "changepoints": [
-          2017,
           2020
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "1993": 1,
           "1994": 0,
@@ -4801,10 +4560,8 @@
           2025
         ],
         "avg_per_year": 3.6,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 4,
           "2022": 5,
@@ -4852,11 +4609,8 @@
           2025
         ],
         "avg_per_year": 2.0,
-        "changepoints": [
-          2020,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 3,
@@ -4901,10 +4655,8 @@
           2026
         ],
         "avg_per_year": 2.57,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 2,
           "2021": 2,
@@ -4924,11 +4676,8 @@
           2025
         ],
         "avg_per_year": 0.82,
-        "changepoints": [
-          2007,
-          2016
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2004": 1,
           "2005": 0,
@@ -4963,11 +4712,8 @@
           2012
         ],
         "avg_per_year": 1.64,
-        "changepoints": [
-          2005,
-          2008
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2002": 1,
           "2003": 0,
@@ -5012,10 +4758,9 @@
         ],
         "avg_per_year": 2.25,
         "changepoints": [
-          2019,
-          2021
+          2019
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2015": 1,
           "2016": 0,
@@ -5059,10 +4804,9 @@
         ],
         "avg_per_year": 1.42,
         "changepoints": [
-          2020,
           2023
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2015": 1,
           "2016": 0,
@@ -5087,11 +4831,8 @@
           2026
         ],
         "avg_per_year": 1.42,
-        "changepoints": [
-          2017,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2015": 2,
           "2016": 2,
@@ -5191,10 +4932,8 @@
           2026
         ],
         "avg_per_year": 2.0,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 2,
@@ -5215,10 +4954,8 @@
           2026
         ],
         "avg_per_year": 3.2,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 8,
           "2023": 3,
@@ -5236,11 +4973,8 @@
           2025
         ],
         "avg_per_year": 2.67,
-        "changepoints": [
-          2022,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 1,
           "2021": 2,
@@ -5280,10 +5014,8 @@
           2009
         ],
         "avg_per_year": 3.2,
-        "changepoints": [
-          2007
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2005": 2,
           "2006": 1,
@@ -5328,10 +5060,8 @@
           2013
         ],
         "avg_per_year": 3.2,
-        "changepoints": [
-          2011
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2009": 2,
           "2010": 3,
@@ -5536,11 +5266,8 @@
           2025
         ],
         "avg_per_year": 1.88,
-        "changepoints": [
-          2020,
-          2022
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2018": 3,
           "2019": 2,
@@ -5561,10 +5288,8 @@
           2024
         ],
         "avg_per_year": 2.5,
-        "changepoints": [
-          2021
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 2,
           "2020": 1,
@@ -5583,11 +5308,8 @@
           2019
         ],
         "avg_per_year": 1.25,
-        "changepoints": [
-          2011,
-          2014
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2008": 1,
           "2009": 1,
@@ -5668,10 +5390,8 @@
           2024
         ],
         "avg_per_year": 2.8,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 1,
           "2021": 1,
@@ -5718,10 +5438,8 @@
           2025
         ],
         "avg_per_year": 2.33,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 1,
           "2021": 0,
@@ -5741,10 +5459,9 @@
         ],
         "avg_per_year": 1.08,
         "changepoints": [
-          2014,
-          2020
+          2014
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2012": 3,
           "2013": 4,
@@ -5770,11 +5487,8 @@
           2013
         ],
         "avg_per_year": 1.75,
-        "changepoints": [
-          2008,
-          2012
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2006": 3,
           "2007": 3,
@@ -5796,10 +5510,9 @@
         ],
         "avg_per_year": 1.17,
         "changepoints": [
-          2017,
           2025
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2015": 1,
           "2016": 2,
@@ -5824,11 +5537,8 @@
           2017
         ],
         "avg_per_year": 1.75,
-        "changepoints": [
-          2014,
-          2016
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2010": 1,
           "2011": 1,
@@ -5873,11 +5583,8 @@
           2025
         ],
         "avg_per_year": 1.44,
-        "changepoints": [
-          2019,
-          2022
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 2,
           "2018": 1,
@@ -5918,11 +5625,8 @@
           2026
         ],
         "avg_per_year": 1.44,
-        "changepoints": [
-          2023,
-          2025
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2018": 1,
           "2019": 0,
@@ -5944,11 +5648,8 @@
           2022
         ],
         "avg_per_year": 1.62,
-        "changepoints": [
-          2018,
-          2020
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2015": 2,
           "2016": 3,
@@ -5969,10 +5670,8 @@
           2025
         ],
         "avg_per_year": 3.25,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 2,
           "2023": 3,
@@ -5990,10 +5689,9 @@
         ],
         "avg_per_year": 1.18,
         "changepoints": [
-          2021,
-          2024
+          2021
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2015": 1,
           "2016": 0,
@@ -6017,10 +5715,8 @@
           2013
         ],
         "avg_per_year": 3.25,
-        "changepoints": [
-          2012
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2010": 4,
           "2011": 5,
@@ -6099,10 +5795,9 @@
         ],
         "avg_per_year": 1.18,
         "changepoints": [
-          2008,
           2011
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2002": 1,
           "2003": 0,
@@ -6152,10 +5847,9 @@
         ],
         "avg_per_year": 1.3,
         "changepoints": [
-          2023,
-          2026
+          2023
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2018": 1,
           "2019": 4,
@@ -6215,10 +5909,8 @@
           2026
         ],
         "avg_per_year": 2.17,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 1,
           "2022": 2,
@@ -6237,10 +5929,8 @@
           2024
         ],
         "avg_per_year": 3.0,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 2,
           "2022": 3,
@@ -6280,10 +5970,8 @@
           2026
         ],
         "avg_per_year": 1.5,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 3,
           "2020": 0,
@@ -6304,10 +5992,8 @@
           2022
         ],
         "avg_per_year": 1.71,
-        "changepoints": [
-          2018
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 2,
           "2017": 7,
@@ -6327,10 +6013,8 @@
           2024
         ],
         "avg_per_year": 2.4,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 3,
           "2021": 1,
@@ -6348,11 +6032,8 @@
           2025
         ],
         "avg_per_year": 0.92,
-        "changepoints": [
-          2017,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2013": 1,
           "2014": 0,
@@ -6403,10 +6084,8 @@
           2026
         ],
         "avg_per_year": 1.5,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 0,
@@ -6427,10 +6106,8 @@
           2013
         ],
         "avg_per_year": 2.4,
-        "changepoints": [
-          2011
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2009": 1,
           "2010": 2,
@@ -6471,10 +6148,8 @@
           2024
         ],
         "avg_per_year": 2.0,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 2,
@@ -6493,10 +6168,8 @@
           2025
         ],
         "avg_per_year": 2.0,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 2,
           "2021": 2,
@@ -6515,11 +6188,8 @@
           2026
         ],
         "avg_per_year": 1.5,
-        "changepoints": [
-          2021,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 2,
@@ -6540,10 +6210,8 @@
           2011
         ],
         "avg_per_year": 2.0,
-        "changepoints": [
-          2010
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2006": 1,
           "2007": 2,
@@ -6562,10 +6230,8 @@
           2018
         ],
         "avg_per_year": 1.5,
-        "changepoints": [
-          2014
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2011": 1,
           "2012": 0,
@@ -6586,11 +6252,8 @@
           2021
         ],
         "avg_per_year": 0.86,
-        "changepoints": [
-          2010,
-          2016
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2008": 3,
           "2009": 1,
@@ -6642,10 +6305,9 @@
         ],
         "avg_per_year": 0.6,
         "changepoints": [
-          2021,
           2023
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2006": 1,
           "2007": 0,
@@ -6678,11 +6340,8 @@
           2022
         ],
         "avg_per_year": 0.92,
-        "changepoints": [
-          2018,
-          2020
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2010": 1,
           "2011": 0,
@@ -6708,11 +6367,8 @@
           2022
         ],
         "avg_per_year": 1.2,
-        "changepoints": [
-          2018,
-          2021
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2013": 1,
           "2014": 0,
@@ -6736,10 +6392,9 @@
         ],
         "avg_per_year": 0.67,
         "changepoints": [
-          2007,
           2014
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2005": 1,
           "2006": 0,
@@ -6770,10 +6425,8 @@
           2024
         ],
         "avg_per_year": 2.4,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 1,
           "2021": 5,
@@ -6821,11 +6474,8 @@
           2026
         ],
         "avg_per_year": 0.86,
-        "changepoints": [
-          2016,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2013": 1,
           "2014": 1,
@@ -6853,10 +6503,9 @@
         ],
         "avg_per_year": 0.8,
         "changepoints": [
-          2022,
-          2025
+          2022
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2012": 1,
           "2013": 0,
@@ -6915,10 +6564,8 @@
           2023
         ],
         "avg_per_year": 0.86,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2010": 1,
           "2011": 0,
@@ -6946,10 +6593,9 @@
         ],
         "avg_per_year": 2.0,
         "changepoints": [
-          2023,
           2025
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2021": 1,
           "2022": 2,
@@ -6990,10 +6636,8 @@
           2025
         ],
         "avg_per_year": 2.0,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 1,
           "2021": 0,
@@ -7032,10 +6676,8 @@
           2025
         ],
         "avg_per_year": 1.71,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 3,
           "2020": 0,
@@ -7094,11 +6736,8 @@
           2024
         ],
         "avg_per_year": 0.75,
-        "changepoints": [
-          2011,
-          2016
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2009": 1,
           "2010": 0,
@@ -7127,10 +6766,8 @@
           2026
         ],
         "avg_per_year": 2.4,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 4,
           "2023": 1,
@@ -7148,11 +6785,8 @@
           2024
         ],
         "avg_per_year": 1.5,
-        "changepoints": [
-          2020,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 2,
@@ -7219,10 +6853,8 @@
           2025
         ],
         "avg_per_year": 3.0,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 2,
           "2023": 3,
@@ -7239,10 +6871,8 @@
           2026
         ],
         "avg_per_year": 2.4,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 2,
           "2023": 0,
@@ -7260,10 +6890,8 @@
           2026
         ],
         "avg_per_year": 2.4,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 2,
           "2023": 3,
@@ -7281,10 +6909,8 @@
           2026
         ],
         "avg_per_year": 2.4,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 1,
           "2023": 6,
@@ -7329,11 +6955,8 @@
           2023
         ],
         "avg_per_year": 0.75,
-        "changepoints": [
-          2011,
-          2019
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2008": 2,
           "2009": 1,
@@ -7399,10 +7022,8 @@
           2024
         ],
         "avg_per_year": 1.71,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2018": 1,
           "2019": 0,
@@ -7495,11 +7116,8 @@
           2026
         ],
         "avg_per_year": 1.71,
-        "changepoints": [
-          2023,
-          2025
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 1,
           "2021": 1,
@@ -7519,11 +7137,8 @@
           2025
         ],
         "avg_per_year": 0.86,
-        "changepoints": [
-          2016,
-          2019
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2012": 1,
           "2013": 1,
@@ -7617,11 +7232,8 @@
           2025
         ],
         "avg_per_year": 0.71,
-        "changepoints": [
-          2011,
-          2017
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2009": 1,
           "2010": 0,
@@ -7669,11 +7281,8 @@
           2026
         ],
         "avg_per_year": 1.2,
-        "changepoints": [
-          2023,
-          2025
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 1,
@@ -7697,10 +7306,9 @@
         ],
         "avg_per_year": 0.75,
         "changepoints": [
-          2014,
           2025
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2011": 1,
           "2012": 1,
@@ -7729,11 +7337,8 @@
           2025
         ],
         "avg_per_year": 1.71,
-        "changepoints": [
-          2022,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 0,
@@ -7753,10 +7358,8 @@
           2025
         ],
         "avg_per_year": 1.71,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 0,
@@ -7776,11 +7379,8 @@
           2025
         ],
         "avg_per_year": 1.33,
-        "changepoints": [
-          2020,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 1,
@@ -7829,10 +7429,9 @@
         ],
         "avg_per_year": 1.09,
         "changepoints": [
-          2022,
           2024
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2016": 1,
           "2017": 0,
@@ -7880,8 +7479,10 @@
           2025
         ],
         "avg_per_year": 3.0,
-        "changepoints": [],
-        "n_changepoints": 0,
+        "changepoints": [
+          2024
+        ],
+        "n_changepoints": 1,
         "year_series": {
           "2022": 4,
           "2023": 4,
@@ -7920,10 +7521,8 @@
           2026
         ],
         "avg_per_year": 2.4,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 2,
           "2023": 1,
@@ -7982,10 +7581,8 @@
           2026
         ],
         "avg_per_year": 1.5,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 0,
@@ -8006,11 +7603,8 @@
           2026
         ],
         "avg_per_year": 1.5,
-        "changepoints": [
-          2022,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 0,
@@ -8031,10 +7625,8 @@
           2024
         ],
         "avg_per_year": 2.0,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 1,
@@ -8075,10 +7667,8 @@
           2024
         ],
         "avg_per_year": 2.0,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 3,
           "2020": 0,
@@ -8097,10 +7687,8 @@
           2026
         ],
         "avg_per_year": 1.09,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 1,
           "2017": 0,
@@ -8142,11 +7730,8 @@
           2026
         ],
         "avg_per_year": 1.2,
-        "changepoints": [
-          2022,
-          2025
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 0,
@@ -8169,10 +7754,8 @@
           2025
         ],
         "avg_per_year": 0.75,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2010": 2,
           "2011": 0,
@@ -8231,10 +7814,8 @@
           2026
         ],
         "avg_per_year": 0.8,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2012": 2,
           "2013": 0,
@@ -8262,11 +7843,8 @@
           2026
         ],
         "avg_per_year": 1.33,
-        "changepoints": [
-          2022,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2018": 1,
           "2019": 0,
@@ -8321,10 +7899,9 @@
         ],
         "avg_per_year": 0.92,
         "changepoints": [
-          2014,
           2022
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2012": 1,
           "2013": 1,
@@ -8350,10 +7927,8 @@
           2026
         ],
         "avg_per_year": 1.2,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 0,
@@ -8376,10 +7951,8 @@
           2024
         ],
         "avg_per_year": 2.4,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 1,
           "2021": 0,
@@ -8471,10 +8044,8 @@
           2026
         ],
         "avg_per_year": 1.0,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2015": 1,
           "2016": 0,
@@ -8500,10 +8071,9 @@
         ],
         "avg_per_year": 0.6,
         "changepoints": [
-          2019,
           2022
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2006": 1,
           "2007": 0,
@@ -8536,10 +8106,8 @@
           2025
         ],
         "avg_per_year": 1.71,
-        "changepoints": [
-          2021
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 0,
@@ -8559,10 +8127,8 @@
           2026
         ],
         "avg_per_year": 2.4,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 2,
           "2023": 3,
@@ -8600,11 +8166,8 @@
           2026
         ],
         "avg_per_year": 1.09,
-        "changepoints": [
-          2023,
-          2025
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 1,
           "2017": 0,
@@ -8628,11 +8191,8 @@
           2025
         ],
         "avg_per_year": 1.0,
-        "changepoints": [
-          2016,
-          2018
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2014": 1,
           "2015": 2,
@@ -8675,10 +8235,8 @@
           2026
         ],
         "avg_per_year": 1.09,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 1,
           "2017": 0,
@@ -8702,10 +8260,8 @@
           2025
         ],
         "avg_per_year": 2.4,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 1,
           "2022": 1,
@@ -8750,10 +8306,8 @@
           2024
         ],
         "avg_per_year": 2.0,
-        "changepoints": [
-          2021
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 0,
@@ -8814,11 +8368,8 @@
           2025
         ],
         "avg_per_year": 1.71,
-        "changepoints": [
-          2021,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 2,
           "2020": 0,
@@ -8838,10 +8389,8 @@
           2025
         ],
         "avg_per_year": 1.71,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 0,
@@ -8861,10 +8410,8 @@
           2025
         ],
         "avg_per_year": 1.5,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2018": 1,
           "2019": 1,
@@ -8943,10 +8490,8 @@
           2026
         ],
         "avg_per_year": 2.4,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 1,
           "2023": 4,
@@ -9078,10 +8623,8 @@
           2026
         ],
         "avg_per_year": 1.2,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 1,
@@ -9124,11 +8667,8 @@
           2025
         ],
         "avg_per_year": 1.22,
-        "changepoints": [
-          2020,
-          2022
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 2,
           "2018": 2,
@@ -9150,11 +8690,8 @@
           2026
         ],
         "avg_per_year": 1.57,
-        "changepoints": [
-          2022,
-          2025
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 2,
           "2021": 1,
@@ -9174,11 +8711,8 @@
           2020
         ],
         "avg_per_year": 1.57,
-        "changepoints": [
-          2017,
-          2019
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2014": 1,
           "2015": 2,
@@ -9198,11 +8732,8 @@
           2022
         ],
         "avg_per_year": 1.1,
-        "changepoints": [
-          2017,
-          2021
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2013": 1,
           "2014": 1,
@@ -9251,11 +8782,8 @@
           2013
         ],
         "avg_per_year": 0.92,
-        "changepoints": [
-          2004,
-          2010
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2002": 1,
           "2003": 1,
@@ -9300,10 +8828,9 @@
         ],
         "avg_per_year": 1.1,
         "changepoints": [
-          2018,
           2023
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2016": 1,
           "2017": 0,
@@ -9348,11 +8875,8 @@
           2025
         ],
         "avg_per_year": 1.0,
-        "changepoints": [
-          2019,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2015": 1,
           "2016": 0,
@@ -9376,11 +8900,8 @@
           2023
         ],
         "avg_per_year": 0.92,
-        "changepoints": [
-          2014,
-          2016
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2012": 3,
           "2013": 1,
@@ -9405,10 +8926,8 @@
           2022
         ],
         "avg_per_year": 2.75,
-        "changepoints": [
-          2021
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 2,
           "2020": 7,
@@ -9426,10 +8945,9 @@
         ],
         "avg_per_year": 0.55,
         "changepoints": [
-          2013,
-          2024
+          2013
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2006": 1,
           "2007": 2,
@@ -9462,11 +8980,8 @@
           2023
         ],
         "avg_per_year": 0.92,
-        "changepoints": [
-          2017,
-          2021
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2012": 1,
           "2013": 0,
@@ -9491,11 +9006,8 @@
           2026
         ],
         "avg_per_year": 1.22,
-        "changepoints": [
-          2021,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2018": 2,
           "2019": 0,
@@ -9517,10 +9029,8 @@
           2024
         ],
         "avg_per_year": 1.0,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2014": 1,
           "2015": 1,
@@ -9545,10 +9055,9 @@
         ],
         "avg_per_year": 0.55,
         "changepoints": [
-          2007,
           2018
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2005": 1,
           "2006": 0,
@@ -9582,10 +9091,9 @@
         ],
         "avg_per_year": 0.69,
         "changepoints": [
-          2014,
           2024
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2011": 1,
           "2012": 0,
@@ -9643,7 +9151,7 @@
         ],
         "avg_per_year": 1.67,
         "changepoints": [
-          2024
+          2023
         ],
         "n_changepoints": 1,
         "year_series": {
@@ -9665,10 +9173,9 @@
         ],
         "avg_per_year": 0.83,
         "changepoints": [
-          2017,
           2024
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2015": 1,
           "2016": 0,
@@ -9693,11 +9200,8 @@
           2025
         ],
         "avg_per_year": 1.11,
-        "changepoints": [
-          2019,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 0,
@@ -9719,11 +9223,8 @@
           2018
         ],
         "avg_per_year": 1.43,
-        "changepoints": [
-          2015,
-          2017
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2012": 1,
           "2013": 1,
@@ -9811,10 +9312,8 @@
           2022
         ],
         "avg_per_year": 2.5,
-        "changepoints": [
-          2021
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 4,
           "2020": 3,
@@ -9831,10 +9330,8 @@
           2025
         ],
         "avg_per_year": 1.67,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 1,
           "2021": 0,
@@ -9854,10 +9351,9 @@
         ],
         "avg_per_year": 0.71,
         "changepoints": [
-          2010,
           2016
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2005": 1,
           "2006": 0,
@@ -9884,10 +9380,8 @@
           2025
         ],
         "avg_per_year": 1.25,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2018": 1,
           "2019": 0,
@@ -9948,10 +9442,8 @@
           2026
         ],
         "avg_per_year": 1.67,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 1,
           "2022": 1,
@@ -9989,8 +9481,10 @@
           2024
         ],
         "avg_per_year": 2.5,
-        "changepoints": [],
-        "n_changepoints": 0,
+        "changepoints": [
+          2023
+        ],
+        "n_changepoints": 1,
         "year_series": {
           "2021": 3,
           "2022": 3,
@@ -10030,10 +9524,8 @@
           2025
         ],
         "avg_per_year": 2.5,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 2,
           "2023": 1,
@@ -10112,10 +9604,8 @@
           2017
         ],
         "avg_per_year": 2.0,
-        "changepoints": [
-          2015
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2013": 3,
           "2014": 5,
@@ -10152,10 +9642,8 @@
           2025
         ],
         "avg_per_year": 0.77,
-        "changepoints": [
-          2021
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2013": 1,
           "2014": 0,
@@ -10201,10 +9689,8 @@
           2025
         ],
         "avg_per_year": 1.67,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 2,
           "2021": 3,
@@ -10223,10 +9709,8 @@
           2023
         ],
         "avg_per_year": 1.67,
-        "changepoints": [
-          2021
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2018": 2,
           "2019": 1,
@@ -10245,10 +9729,8 @@
           2012
         ],
         "avg_per_year": 1.0,
-        "changepoints": [
-          2005
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2003": 2,
           "2004": 2,
@@ -10271,10 +9753,8 @@
           2025
         ],
         "avg_per_year": 1.67,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 2,
           "2021": 2,
@@ -10294,10 +9774,9 @@
         ],
         "avg_per_year": 0.59,
         "changepoints": [
-          2010,
           2022
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2008": 1,
           "2009": 1,
@@ -10346,10 +9825,8 @@
           2026
         ],
         "avg_per_year": 0.91,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 1,
           "2017": 0,
@@ -10373,11 +9850,8 @@
           2025
         ],
         "avg_per_year": 0.77,
-        "changepoints": [
-          2021,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2013": 1,
           "2014": 0,
@@ -10403,11 +9877,8 @@
           2026
         ],
         "avg_per_year": 0.91,
-        "changepoints": [
-          2019,
-          2025
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 1,
           "2017": 1,
@@ -10460,10 +9931,9 @@
         ],
         "avg_per_year": 1.0,
         "changepoints": [
-          2021,
           2023
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2017": 1,
           "2018": 0,
@@ -10506,10 +9976,9 @@
         ],
         "avg_per_year": 0.5,
         "changepoints": [
-          2007,
           2021
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2005": 1,
           "2006": 1,
@@ -10631,10 +10100,8 @@
           2023
         ],
         "avg_per_year": 2.25,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 1,
           "2021": 2,
@@ -10651,11 +10118,8 @@
           2026
         ],
         "avg_per_year": 1.12,
-        "changepoints": [
-          2023,
-          2025
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 1,
@@ -10676,10 +10140,8 @@
           2025
         ],
         "avg_per_year": 1.29,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 0,
@@ -10721,10 +10183,8 @@
           2025
         ],
         "avg_per_year": 2.25,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 1,
           "2023": 1,
@@ -10741,10 +10201,8 @@
           2018
         ],
         "avg_per_year": 1.8,
-        "changepoints": [
-          2017
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2014": 2,
           "2015": 4,
@@ -10791,10 +10249,8 @@
           2026
         ],
         "avg_per_year": 1.5,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 1,
           "2022": 3,
@@ -10813,10 +10269,8 @@
           2024
         ],
         "avg_per_year": 1.12,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 1,
@@ -10863,10 +10317,8 @@
           2025
         ],
         "avg_per_year": 1.6,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 2,
           "2022": 2,
@@ -10884,10 +10336,8 @@
           2021
         ],
         "avg_per_year": 1.6,
-        "changepoints": [
-          2020
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 0,
@@ -10928,10 +10378,9 @@
         ],
         "avg_per_year": 0.89,
         "changepoints": [
-          2021,
           2024
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2017": 1,
           "2018": 0,
@@ -10953,11 +10402,8 @@
           2019
         ],
         "avg_per_year": 0.89,
-        "changepoints": [
-          2013,
-          2015
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2011": 2,
           "2012": 1,
@@ -10980,8 +10426,8 @@
         ],
         "avg_per_year": 0.35,
         "changepoints": [
-          2019,
-          2024
+          2005,
+          2019
         ],
         "n_changepoints": 2,
         "year_series": {
@@ -11019,10 +10465,8 @@
           2025
         ],
         "avg_per_year": 1.6,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 2,
           "2022": 2,
@@ -11062,10 +10506,8 @@
           2021
         ],
         "avg_per_year": 0.36,
-        "changepoints": [
-          2019
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2000": 1,
           "2001": 0,
@@ -11100,10 +10542,8 @@
           2020
         ],
         "avg_per_year": 1.6,
-        "changepoints": [
-          2019
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 1,
           "2017": 0,
@@ -11164,11 +10604,8 @@
           2026
         ],
         "avg_per_year": 0.33,
-        "changepoints": [
-          2022,
-          2025
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2003": 1,
           "2004": 0,
@@ -11206,10 +10643,9 @@
         ],
         "avg_per_year": 0.62,
         "changepoints": [
-          2021,
           2024
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2013": 1,
           "2014": 0,
@@ -11235,11 +10671,8 @@
           2025
         ],
         "avg_per_year": 0.73,
-        "changepoints": [
-          2018,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2015": 1,
           "2016": 1,
@@ -11286,10 +10719,9 @@
         ],
         "avg_per_year": 0.73,
         "changepoints": [
-          2022,
           2025
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2016": 1,
           "2017": 0,
@@ -11313,11 +10745,8 @@
           2024
         ],
         "avg_per_year": 0.67,
-        "changepoints": [
-          2017,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2013": 1,
           "2014": 2,
@@ -11342,10 +10771,8 @@
           2026
         ],
         "avg_per_year": 1.6,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 2,
           "2023": 3,
@@ -11363,11 +10790,8 @@
           2025
         ],
         "avg_per_year": 0.7,
-        "changepoints": [
-          2018,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 1,
           "2017": 1,
@@ -11390,10 +10814,8 @@
           2025
         ],
         "avg_per_year": 1.4,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 2,
           "2022": 2,
@@ -11411,10 +10833,8 @@
           2019
         ],
         "avg_per_year": 1.0,
-        "changepoints": [
-          2017
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2013": 1,
           "2014": 0,
@@ -11473,10 +10893,9 @@
         ],
         "avg_per_year": 0.39,
         "changepoints": [
-          2016,
           2019
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2003": 1,
           "2004": 0,
@@ -11507,10 +10926,8 @@
           2025
         ],
         "avg_per_year": 1.4,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 3,
           "2022": 1,
@@ -11528,10 +10945,8 @@
           2019
         ],
         "avg_per_year": 1.75,
-        "changepoints": [
-          2018
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 1,
           "2017": 1,
@@ -11548,10 +10963,8 @@
           2019
         ],
         "avg_per_year": 0.78,
-        "changepoints": [
-          2014
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2011": 1,
           "2012": 1,
@@ -11573,10 +10986,8 @@
           2026
         ],
         "avg_per_year": 1.17,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 1,
           "2022": 0,
@@ -11616,10 +11027,8 @@
           2026
         ],
         "avg_per_year": 1.17,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 1,
           "2022": 0,
@@ -11638,10 +11047,8 @@
           2022
         ],
         "avg_per_year": 1.17,
-        "changepoints": [
-          2020
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 2,
           "2018": 0,
@@ -11737,11 +11144,8 @@
           2026
         ],
         "avg_per_year": 0.47,
-        "changepoints": [
-          2014,
-          2017
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2012": 2,
           "2013": 1,
@@ -11769,10 +11173,8 @@
           2026
         ],
         "avg_per_year": 1.17,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 1,
           "2022": 1,
@@ -11792,10 +11194,9 @@
         ],
         "avg_per_year": 0.7,
         "changepoints": [
-          2018,
           2022
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2016": 1,
           "2017": 0,
@@ -11818,10 +11219,8 @@
           2026
         ],
         "avg_per_year": 1.17,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 1,
           "2022": 0,
@@ -11860,11 +11259,8 @@
           2026
         ],
         "avg_per_year": 0.88,
-        "changepoints": [
-          2022,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 0,
@@ -11905,10 +11301,8 @@
           2023
         ],
         "avg_per_year": 1.2,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 0,
@@ -11926,10 +11320,8 @@
           2025
         ],
         "avg_per_year": 0.75,
-        "changepoints": [
-          2020
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2018": 3,
           "2019": 1,
@@ -11968,11 +11360,8 @@
           2025
         ],
         "avg_per_year": 0.75,
-        "changepoints": [
-          2020,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2018": 1,
           "2019": 0,
@@ -12013,10 +11402,8 @@
           2019
         ],
         "avg_per_year": 0.86,
-        "changepoints": [
-          2016
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2013": 1,
           "2014": 0,
@@ -12036,10 +11423,8 @@
           2018
         ],
         "avg_per_year": 1.2,
-        "changepoints": [
-          2016
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2014": 1,
           "2015": 4,
@@ -12057,10 +11442,8 @@
           2012
         ],
         "avg_per_year": 0.67,
-        "changepoints": [
-          2009
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2004": 2,
           "2005": 0,
@@ -12121,11 +11504,8 @@
           2025
         ],
         "avg_per_year": 0.86,
-        "changepoints": [
-          2021,
-          2024
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 2,
           "2020": 1,
@@ -12145,11 +11525,8 @@
           2026
         ],
         "avg_per_year": 0.6,
-        "changepoints": [
-          2019,
-          2022
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 0,
@@ -12172,11 +11549,8 @@
           2026
         ],
         "avg_per_year": 0.86,
-        "changepoints": [
-          2023,
-          2025
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2020": 1,
           "2021": 0,
@@ -12215,10 +11589,8 @@
           2025
         ],
         "avg_per_year": 1.2,
-        "changepoints": [
-          2023
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 2,
           "2022": 1,
@@ -12237,10 +11609,9 @@
         ],
         "avg_per_year": 0.26,
         "changepoints": [
-          2007,
           2023
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2003": 1,
           "2004": 0,
@@ -12276,10 +11647,8 @@
           2026
         ],
         "avg_per_year": 1.0,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 1,
           "2022": 1,
@@ -12298,10 +11667,8 @@
           2026
         ],
         "avg_per_year": 1.2,
-        "changepoints": [
-          2025
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 1,
           "2023": 0,
@@ -12391,10 +11758,8 @@
           2021
         ],
         "avg_per_year": 1.0,
-        "changepoints": [
-          2019
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 2,
           "2018": 1,
@@ -12495,10 +11860,9 @@
         ],
         "avg_per_year": 0.71,
         "changepoints": [
-          2021,
           2024
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2019": 1,
           "2020": 0,
@@ -12518,11 +11882,8 @@
           2012
         ],
         "avg_per_year": 0.5,
-        "changepoints": [
-          2005,
-          2008
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2003": 1,
           "2004": 0,
@@ -12607,10 +11968,8 @@
           2023
         ],
         "avg_per_year": 0.83,
-        "changepoints": [
-          2022
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2018": 1,
           "2019": 1,
@@ -12629,10 +11988,8 @@
           2026
         ],
         "avg_per_year": 1.0,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2022": 2,
           "2023": 1,
@@ -12650,11 +12007,8 @@
           2026
         ],
         "avg_per_year": 0.5,
-        "changepoints": [
-          2021,
-          2025
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 2,
           "2018": 0,
@@ -12715,11 +12069,8 @@
           2025
         ],
         "avg_per_year": 0.5,
-        "changepoints": [
-          2018,
-          2021
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2016": 1,
           "2017": 1,
@@ -12768,10 +12119,8 @@
           2025
         ],
         "avg_per_year": 0.71,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2019": 1,
           "2020": 0,
@@ -12811,10 +12160,8 @@
           2022
         ],
         "avg_per_year": 0.5,
-        "changepoints": [
-          2021
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2013": 1,
           "2014": 0,
@@ -12837,11 +12184,8 @@
           2011
         ],
         "avg_per_year": 0.45,
-        "changepoints": [
-          2005,
-          2010
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2001": 1,
           "2002": 0,
@@ -12884,10 +12228,9 @@
         ],
         "avg_per_year": 0.38,
         "changepoints": [
-          2004,
           2011
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2002": 1,
           "2003": 0,
@@ -12913,11 +12256,8 @@
           2025
         ],
         "avg_per_year": 0.31,
-        "changepoints": [
-          2012,
-          2020
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2010": 1,
           "2011": 0,
@@ -12964,11 +12304,8 @@
           2021
         ],
         "avg_per_year": 0.23,
-        "changepoints": [
-          2006,
-          2020
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2000": 1,
           "2001": 0,
@@ -13003,11 +12340,8 @@
           2026
         ],
         "avg_per_year": 0.22,
-        "changepoints": [
-          2006,
-          2021
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2004": 1,
           "2005": 0,
@@ -13043,10 +12377,8 @@
           2021
         ],
         "avg_per_year": 0.62,
-        "changepoints": [
-          2016
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2014": 2,
           "2015": 1,
@@ -13067,11 +12399,8 @@
           2015
         ],
         "avg_per_year": 0.45,
-        "changepoints": [
-          2007,
-          2012
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2005": 2,
           "2006": 1,
@@ -13095,10 +12424,8 @@
           2021
         ],
         "avg_per_year": 1.0,
-        "changepoints": [
-          2019
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2017": 1,
           "2018": 0,
@@ -13116,11 +12443,8 @@
           2025
         ],
         "avg_per_year": 0.29,
-        "changepoints": [
-          2011,
-          2023
-        ],
-        "n_changepoints": 2,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2009": 2,
           "2010": 0,
@@ -13169,10 +12493,8 @@
           2016
         ],
         "avg_per_year": 1.0,
-        "changepoints": [
-          2014
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2012": 1,
           "2013": 2,
@@ -13245,10 +12567,8 @@
           2025
         ],
         "avg_per_year": 1.0,
-        "changepoints": [
-          2024
-        ],
-        "n_changepoints": 1,
+        "changepoints": [],
+        "n_changepoints": 0,
         "year_series": {
           "2021": 1,
           "2022": 0,
@@ -13286,10 +12606,9 @@
         ],
         "avg_per_year": 0.31,
         "changepoints": [
-          2013,
           2025
         ],
-        "n_changepoints": 2,
+        "n_changepoints": 1,
         "year_series": {
           "2011": 1,
           "2012": 0,
